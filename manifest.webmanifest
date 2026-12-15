@@ -1,0 +1,19 @@
+{
+  "name": "作业打卡小达人",
+  "short_name": "作业打卡",
+  "description": "孩子自主作业打卡、积分累计与积分商城",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffe9f3",
+  "theme_color": "#ff6fae",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

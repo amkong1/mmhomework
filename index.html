@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#ff6fae">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="作业打卡">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>作业打卡小达人</title>
+<style>
+/* ============ 基础 ============ */
+:root{
+  --radius:22px;
+  --glass:rgba(255,255,255,.74);
+  --soft:rgba(0,0,0,.05);
+  --line:rgba(0,0,0,.14);
+  --danger:#ef4b6b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  color:var(--ink);
+  background:linear-gradient(165deg,var(--bg1),var(--bg2));
+  background-attachment:fixed;
+  min-height:100vh;
+  padding-bottom:calc(86px + env(safe-area-inset-bottom));
+  transition:background .35s ease,color .35s ease;
+  -webkit-user-select:none;user-select:none;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit}
+h1,h2,h3,p{margin:0}
+h2{font-size:17px}
+h3{font-size:15px;margin-bottom:10px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.wrap{max-width:760px;margin:0 auto;padding:14px 16px 0}
+.hidden{display:none !important}
+
+/* ============ 主题 ============ */
+body[data-theme="candy"]{
+  --bg1:#ffe9f3;--bg2:#e6f3ff;
+  --card:#ffffff;--ink:#3a2b46;--muted:#9a8fae;
+  --primary:#ff6fae;--primary-2:#ffb3d6;--accent:#59c4ff;--accent-2:#ffd93d;
+  --good:#2fce8f;
+}
+body[data-theme="ocean"]{
+  --bg1:#ddf4ff;--bg2:#bfe9ff;
+  --card:#ffffff;--ink:#123a52;--muted:#6a8fa6;
+  --primary:#16a6d9;--primary-2:#8ddcfa;--accent:#2f6fe0;--accent-2:#ffc838;
+  --good:#20c997;
+}
+body[data-theme="space"]{
+  --bg1:#141a35;--bg2:#241c46;
+  --card:#1f2547;--ink:#eef1ff;--muted:#9aa3c9;
+  --primary:#8b7bff;--primary-2:#b5a9ff;--accent:#38d6ff;--accent-2:#ffd166;
+  --good:#4ade80;
+  --glass:rgba(20,26,53,.8);
+  --soft:rgba(255,255,255,.08);
+  --line:rgba(255,255,255,.24);
+}
+body[data-theme="forest"]{
+  --bg1:#e7f7ea;--bg2:#d3f0df;
+  --card:#ffffff;--ink:#22402f;--muted:#7d9a89;
+  --primary:#2fb573;--primary-2:#95e6bb;--accent:#f2a93b;--accent-2:#ffd97a;
+  --good:#2fb573;
+}
+body[data-theme="dino"]{
+  --bg1:#fff3dd;--bg2:#ffe0c2;
+  --card:#fffdf8;--ink:#4a3620;--muted:#a08b6f;
+  --primary:#f2823c;--primary-2:#ffc08c;--accent:#5cb85c;--accent-2:#ffe066;
+  --good:#4caf50;
+}
+body[data-theme="princess"]{
+  --bg1:#fbe8ff;--bg2:#ffe6f6;
+  --card:#ffffff;--ink:#43254e;--muted:#a58bb5;
+  --primary:#b06cf0;--primary-2:#e2b6ff;--accent:#ff7fc4;--accent-2:#ffe066;
+  --good:#48c78e;
+}
+
+/* ============ 顶栏 ============ */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background:var(--glass);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--soft);
+  padding:9px 0;
+}
+.top-inner{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.who{display:flex;align-items:center;gap:10px;min-width:0}
+.avatar-me{
+  width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:25px;
+  background:linear-gradient(135deg,var(--primary-2),var(--primary));
+  box-shadow:0 4px 12px rgba(0,0,0,.12);flex:0 0 auto;
+}
+.who-name{font-weight:800;font-size:16px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who-sub{font-size:11px;color:var(--muted)}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.pill{
+  display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;
+  background:var(--card);font-weight:800;font-size:15px;
+  box-shadow:0 4px 12px rgba(0,0,0,.07);white-space:nowrap;
+}
+.pill.fire{background:linear-gradient(135deg,#ffe9b0,#ffb020);color:#5a3a00}
+.icon-btn{
+  border:0;background:var(--card);border-radius:50%;width:38px;height:38px;
+  font-size:18px;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.07);
+  color:var(--ink);cursor:pointer;
+}
+.icon-btn:active{transform:scale(.94)}
+
+/* ============ 卡片 & 按钮 ============ */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:0 6px 20px rgba(70,50,110,.07);padding:16px;margin-bottom:14px}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:18px 4px 10px}
+.btn{
+  border:0;border-radius:999px;padding:13px 22px;font-size:16px;font-weight:800;
+  color:var(--primary-ink,#fff);background:linear-gradient(135deg,var(--primary),var(--accent));
+  box-shadow:0 6px 16px rgba(0,0,0,.14);cursor:pointer;transition:transform .12s ease,opacity .2s;
+}
+.btn:active{transform:scale(.96)}
+.btn.small{padding:9px 16px;font-size:14px}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.danger{background:linear-gradient(135deg,#ff6b81,#ef4b6b)}
+.btn:disabled{opacity:.42;box-shadow:none;cursor:default}
+.btn.locked{opacity:1;background:var(--soft);color:var(--muted);box-shadow:none}
+.mini{
+  border:0;background:var(--soft);color:var(--ink);border-radius:10px;
+  padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer;
+}
+.mini.danger{color:var(--danger)}
+.row-between{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+
+/* ============ 首页 ============ */
+.hero{
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  color:#fff;border-radius:26px;padding:18px;margin-bottom:14px;
+  box-shadow:0 10px 26px rgba(0,0,0,.14);
+}
+.hero-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.hero-title{font-size:19px;font-weight:800;line-height:1.3}
+.hero-date{font-size:12px;opacity:.88;margin-top:3px}
+.pet{
+  position:relative;width:66px;height:66px;border-radius:50%;border:0;
+  background:rgba(255,255,255,.26);display:grid;place-items:center;font-size:34px;
+  cursor:pointer;flex:0 0 auto;transition:transform .16s ease;
+}
+.pet:active{transform:scale(1.12) rotate(-7deg)}
+.pet-lv{
+  position:absolute;bottom:-4px;right:-6px;background:#fff;color:var(--primary);
+  font-size:10px;font-weight:900;padding:2px 7px;border-radius:999px;
+  box-shadow:0 2px 6px rgba(0,0,0,.18);
+}
+.progress{height:12px;border-radius:999px;background:rgba(255,255,255,.32);overflow:hidden}
+.progress>span{display:block;height:100%;border-radius:999px;background:#fff;transition:width .55s cubic-bezier(.2,.8,.3,1)}
+.hero .progress>span{background:#fff}
+.hero-foot{display:flex;justify-content:space-between;gap:10px;font-size:12px;opacity:.92;margin-top:9px}
+.hero-foot span{white-space:nowrap}
+
+.task{
+  display:flex;align-items:center;gap:12px;width:100%;border:0;text-align:left;
+  background:var(--card);border-radius:18px;padding:13px 14px;margin-bottom:10px;
+  color:var(--ink);box-shadow:0 5px 16px rgba(70,50,110,.07);
+  cursor:pointer;transition:transform .12s ease,opacity .25s;
+}
+.task:active{transform:scale(.985)}
+.task.done{opacity:.55}
+.task.done .t-title{text-decoration:line-through}
+.t-icon{
+  width:46px;height:46px;border-radius:15px;display:grid;place-items:center;
+  font-size:24px;background:var(--soft);flex:0 0 auto;
+}
+.t-icon.small{width:38px;height:38px;font-size:19px;border-radius:12px}
+.t-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.t-title{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-sub{font-size:11px;color:var(--muted)}
+.t-check{
+  width:28px;height:28px;border-radius:50%;border:2px dashed var(--line);
+  display:grid;place-items:center;font-size:15px;font-weight:900;color:#fff;flex:0 0 auto;
+}
+.task.done .t-check{background:var(--good);border:0}
+.empty{text-align:center;padding:26px 16px;color:var(--muted);font-size:14px;line-height:1.9}
+
+.box-card{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#fff1b8,#ffd93d)}
+.box-card.opened{background:linear-gradient(135deg,var(--soft),var(--card))}
+.box-emoji{font-size:34px}
+.box-txt{flex:1;min-width:0}
+.box-title{font-weight:800;color:#5a3a00;font-size:14px}
+.box-card.opened .box-title{color:var(--ink)}
+.box-sub{font-size:12px;color:rgba(90,58,0,.72)}
+.box-card.opened .box-sub{color:var(--muted)}
+
+/* ============ 商城 ============ */
+.wallet{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;
+  border-radius:24px;padding:18px;margin-bottom:14px;box-shadow:0 10px 24px rgba(0,0,0,.13);
+}
+.wallet-label{font-size:12px;opacity:.9}
+.wallet-pts{font-size:30px;font-weight:900;line-height:1.15}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.chip{
+  border:0;padding:9px 16px;border-radius:999px;background:var(--card);
+  font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;cursor:pointer;
+  box-shadow:0 3px 10px rgba(0,0,0,.06);
+}
+.chip.sel{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff}
+.grid{display:grid;gap:12px}
+.grid.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.shop-item{
+  background:var(--card);border-radius:20px;padding:14px 12px;text-align:center;
+  box-shadow:0 5px 16px rgba(70,50,110,.07);
+  display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;
+}
+.shop-item.owned{opacity:.92}
+.si-swatch{width:100%;height:7px;border-radius:999px;margin-bottom:2px}
+.si-icon{font-size:38px;line-height:1.1}
+.si-name{font-size:13px;font-weight:700;line-height:1.35;word-break:break-word}
+.si-cost{font-size:12px;color:var(--muted);font-weight:700}
+.shop-item .btn{width:100%;padding:9px 0;font-size:13px}
+
+/* ============ 日历 ============ */
+.cal-head-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-nav{display:flex;gap:8px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-wd{font-size:11px;color:var(--muted);text-align:center;padding:4px 0;font-weight:700}
+.cal-day{
+  position:relative;aspect-ratio:1;border:0;border-radius:13px;background:var(--soft);
+  font-size:14px;font-weight:700;color:var(--ink);display:grid;place-items:center;cursor:pointer;
+}
+.cal-day.blank{background:transparent;cursor:default}
+.cal-day.lvl1{background:var(--primary-2);color:var(--ink)}
+.cal-day.lvl2{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff}
+.cal-day.today{box-shadow:inset 0 0 0 2px var(--accent-2)}
+.cal-day.sel{box-shadow:0 0 0 3px var(--primary) inset}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat{background:var(--card);border-radius:16px;padding:12px 8px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.stat b{display:block;font-size:20px;line-height:1.2}
+.stat span{font-size:11px;color:var(--muted)}
+.lg-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--soft)}
+.lg-row:last-child{border-bottom:0}
+.lg-delta{font-weight:900;font-size:15px}
+.lg-delta.plus{color:var(--good)}
+.lg-delta.minus{color:var(--danger)}
+
+/* ============ 我的 ============ */
+.av-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.av{
+  border:0;background:var(--soft);border-radius:16px;padding:9px 4px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:var(--ink);
+}
+.av .av-e{font-size:26px;line-height:1.2}
+.av .av-n{font-size:10px;color:var(--muted)}
+.av.sel{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.14)}
+.av.sel .av-n{color:rgba(255,255,255,.9)}
+.av.lock{opacity:.55}
+.th-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.th{
+  border:0;background:var(--soft);border-radius:16px;padding:10px;text-align:left;
+  display:flex;align-items:center;gap:10px;cursor:pointer;color:var(--ink);
+}
+.th .sw{width:38px;height:38px;border-radius:12px;flex:0 0 auto;display:grid;place-items:center;font-size:19px}
+.th .th-n{font-size:13px;font-weight:700}
+.th .th-s{font-size:10px;color:var(--muted)}
+.th.sel{box-shadow:inset 0 0 0 2px var(--primary)}
+.th.lock{opacity:.55}
+.switch{
+  width:52px;height:30px;border-radius:999px;border:0;background:var(--soft);
+  position:relative;cursor:pointer;flex:0 0 auto;
+}
+.switch::after{
+  content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;
+  background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:.2s;
+}
+.switch.on{background:var(--good)}
+.switch.on::after{left:25px}
+.coupon{
+  display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--soft);
+}
+.coupon:last-child{border-bottom:0}
+.coupon .c-ico{font-size:24px;width:34px;text-align:center}
+.coupon .c-main{flex:1;min-width:0}
+.coupon .c-name{font-size:14px;font-weight:700}
+.coupon .c-sub{font-size:11px;color:var(--muted)}
+.coupon.used{opacity:.5}
+.badge{font-size:10px;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--muted);font-weight:700}
+.badge.ok{background:rgba(47,206,143,.15);color:var(--good)}
+
+/* ============ 底栏 ============ */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-top:1px solid var(--soft);
+  padding:5px 0 calc(5px + env(safe-area-inset-bottom));
+}
+.tab-inner{display:flex;justify-content:space-around;max-width:760px;margin:0 auto}
+.tab{
+  border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;
+  padding:6px 14px;border-radius:14px;color:var(--muted);font-size:11px;font-weight:700;cursor:pointer;
+}
+.tab i{font-style:normal;font-size:21px;line-height:1.1;transition:transform .18s}
+.tab.on{color:var(--primary)}
+.tab.on i{transform:translateY(-2px) scale(1.12)}
+
+/* ============ 弹窗 ============ */
+.modal-mask{
+  position:fixed;inset:0;z-index:90;background:rgba(25,12,45,.45);
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  display:grid;place-items:end center;animation:fadein .18s ease;
+}
+.modal{
+  width:100%;max-width:560px;max-height:88vh;overflow:auto;
+  background:var(--card);border-radius:26px 26px 0 0;
+  padding:20px 18px calc(22px + env(safe-area-inset-bottom));
+  animation:slideup .26s cubic-bezier(.2,.85,.3,1);
+  -webkit-overflow-scrolling:touch;
+}
+@media(min-width:620px){
+  .modal-mask{place-items:center}
+  .modal{border-radius:26px}
+}
+.m-title{font-size:18px;font-weight:800;margin-bottom:16px}
+.m-actions{display:flex;gap:10px;margin-top:18px}
+.m-actions .btn{flex:1;padding:13px 0}
+.field{margin-bottom:14px}
+.field>label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:7px}
+.input{
+  width:100%;border:0;background:var(--soft);border-radius:14px;
+  padding:13px 14px;font-size:16px;color:var(--ink);font-family:inherit;
+  -webkit-appearance:none;appearance:none;
+}
+.input:focus{outline:2px solid var(--primary)}
+select.input{background-image:none}
+.icon-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.icon-opt{
+  border:0;background:var(--soft);border-radius:11px;aspect-ratio:1;
+  font-size:19px;display:grid;place-items:center;cursor:pointer;color:var(--ink);
+}
+.icon-opt.sel{background:linear-gradient(135deg,var(--primary),var(--accent));box-shadow:0 4px 10px rgba(0,0,0,.14)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip2{
+  border:0;padding:9px 15px;border-radius:999px;background:var(--soft);
+  font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;
+}
+.chip2.sel{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff}
+.confirm-box{text-align:center;padding:10px 0 4px}
+.cf-icon{font-size:52px}
+.cf-name{font-size:17px;font-weight:800;margin-top:6px}
+.cf-cost{font-size:13px;color:var(--muted);margin-top:4px}
+.box-reveal{text-align:center;padding:8px 0 4px}
+.br-emoji{font-size:64px;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.br-title{font-size:22px;font-weight:900;margin-top:6px}
+.br-text{font-size:15px;color:var(--muted);margin:6px 0 18px}
+@keyframes pop{0%{transform:scale(.4) rotate(-15deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes slideup{from{transform:translateY(40px);opacity:.6}to{transform:translateY(0);opacity:1}}
+
+/* ============ 家长模式 ============ */
+.parent{
+  position:fixed;inset:0;z-index:80;overflow:auto;
+  background:linear-gradient(165deg,var(--bg1),var(--bg2));
+  padding-bottom:calc(30px + env(safe-area-inset-bottom));
+  -webkit-overflow-scrolling:touch;
+}
+.p-inner{max-width:760px;margin:0 auto;padding:0 16px}
+.p-head{
+  position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  padding:12px 16px;border-bottom:1px solid var(--soft);margin-bottom:14px;
+}
+.p-title{font-size:17px;font-weight:900}
+.p-head .icon-btn{width:auto;padding:0 16px;border-radius:999px;font-size:14px;font-weight:800;height:36px}
+.p-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+.p-tabs::-webkit-scrollbar{display:none}
+.pin-wrap{max-width:360px;margin:34px auto;text-align:center;padding:0 20px}
+.pin-dots{display:flex;justify-content:center;gap:16px;margin-bottom:16px}
+.pin-dots span{width:16px;height:16px;border-radius:50%;background:var(--soft);box-shadow:inset 0 0 0 2px var(--line);transition:.15s}
+.pin-dots span.on{background:linear-gradient(135deg,var(--primary),var(--accent));box-shadow:none;transform:scale(1.12)}
+.pin-hint{font-size:14px;color:var(--muted);margin-bottom:6px}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin:18px 0}
+.key{
+  border:0;border-radius:18px;background:var(--card);aspect-ratio:1.35;
+  font-size:24px;font-weight:800;color:var(--ink);cursor:pointer;
+  box-shadow:0 5px 14px rgba(0,0,0,.08);
+}
+.key:active{transform:scale(.95)}
+.key.ghost{background:transparent;box-shadow:none}
+.p-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--soft)}
+.p-row:last-child{border-bottom:0}
+.p-row-main{flex:1;min-width:0}
+.p-row-title{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big-pts{font-size:40px;font-weight:900;line-height:1.15;margin:2px 0 4px}
+.ledger{max-height:420px;overflow:auto}
+.danger-zone{border:2px dashed rgba(239,75,107,.4);background:transparent;box-shadow:none}
+.textarea{
+  width:100%;min-height:160px;border:0;background:var(--soft);border-radius:14px;
+  padding:12px;font-size:12px;font-family:ui-monospace,Menlo,monospace;color:var(--ink);
+  -webkit-user-select:text;user-select:text;
+}
+
+/* ============ 动效层 ============ */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:110;overflow:hidden}
+.confetti{position:absolute;top:-20px;display:block;border-radius:2px;animation:fall 1.25s cubic-bezier(.3,.6,.6,1) forwards}
+@keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r));opacity:.05}}
+.float-pts{
+  position:fixed;transform:translate(-50%,0);font-weight:900;font-size:20px;color:var(--good);
+  z-index:112;animation:floatup 1s ease forwards;text-shadow:0 2px 8px rgba(255,255,255,.9);
+}
+@keyframes floatup{to{transform:translate(-50%,-64px);opacity:0}}
+.toast{
+  position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));
+  transform:translateX(-50%) translateY(8px);
+  background:rgba(30,20,50,.92);color:#fff;padding:12px 20px;border-radius:999px;
+  font-size:14px;font-weight:600;z-index:130;opacity:0;transition:.26s ease;
+  pointer-events:none;max-width:86vw;text-align:center;line-height:1.5;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.tip-strip{
+  margin:14px 4px 0;font-size:12px;color:var(--muted);text-align:center;
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body data-theme="candy">
+
+<header class="topbar" id="topbar"></header>
+<main id="view" class="wrap"></main>
+<nav class="tabbar" id="tabbar"></nav>
+<div id="parent" class="parent hidden"></div>
+<div id="modal-root"></div>
+<div id="fx"></div>
+<div id="toast" class="toast"></div>
+<noscript><div style="padding:30px;text-align:center">请开启 JavaScript 后使用。</div></noscript>
+
+<script>
+/* =====================================================================
+   作业打卡小达人 —— 单文件 H5
+   数据全部保存在浏览器 localStorage，无需服务器、无需登录
+   ===================================================================== */
+
+/* ---------------- 常量 ---------------- */
+const KEY = 'kids_homework_v1';
+
+const THEMES = {
+  candy:    {name:'糖果彩虹', bg1:'#ffe9f3', bg2:'#e6f3ff', emoji:'🍭'},
+  ocean:    {name:'海洋世界', bg1:'#ddf4ff', bg2:'#bfe9ff', emoji:'🌊'},
+  space:    {name:'太空探险', bg1:'#141a35', bg2:'#241c46', emoji:'🚀'},
+  forest:   {name:'森林奇遇', bg1:'#e7f7ea', bg2:'#d3f0df', emoji:'🌳'},
+  dino:     {name:'恐龙乐园', bg1:'#fff3dd', bg2:'#ffe0c2', emoji:'🦕'},
+  princess: {name:'公主城堡', bg1:'#fbe8ff', bg2:'#ffe6f6', emoji:'👑'}
+};
+
+const AVATARS = [
+  {v:'🐻',n:'小熊'},   {v:'🐰',n:'小兔'},   {v:'🐱',n:'小猫'},   {v:'🐶',n:'小狗'},
+  {v:'🐼',n:'熊猫'},   {v:'🦄',n:'独角兽'}, {v:'🐯',n:'小老虎'}, {v:'🦊',n:'小狐狸'},
+  {v:'🐸',n:'小青蛙'}, {v:'🐙',n:'小章鱼'}, {v:'🦖',n:'小恐龙'}, {v:'🐨',n:'考拉'},
+  {v:'🐵',n:'小猴子'}, {v:'🦁',n:'小狮子'}, {v:'🐧',n:'小企鹅'}, {v:'🐳',n:'小鲸鱼'}
+];
+
+const ICONS = ['📖','✏️','🔢','🔤','🎹','🎻','🎨','🏃','🧹','🎒','🦷','🛁',
+               '🍚','😴','🧩','🗣️','🇨🇳','🇬🇧','📝','🧮','💧','🎵','🧠','📚',
+               '🧼','👕','🌱','🏊','⚽','🎯','🖍️','📷'];
+
+const PET_STAGES = [
+  {need:0,    emoji:'🥚', name:'蛋宝宝'},
+  {need:40,   emoji:'🐣', name:'小破壳'},
+  {need:120,  emoji:'🐥', name:'小黄鸡'},
+  {need:260,  emoji:'🐤', name:'小可爱'},
+  {need:480,  emoji:'🦜', name:'彩虹鸟'},
+  {need:800,  emoji:'🦄', name:'独角兽'},
+  {need:1300, emoji:'🐉', name:'小神龙'}
+];
+
+const WEEK = ['周日','周一','周二','周三','周四','周五','周六'];
+const MILESTONES = [3,7,14,30,50,100];
+
+/* ---------------- 小工具 ---------------- */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const pad2 = n => String(n).padStart(2,'0');
+
+function dateKey(d=new Date()){
+  return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate());
+}
+function today(){ return dateKey(); }
+function parseKey(k){ const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); }
+function addDays(k, n){ const d = parseKey(k); d.setDate(d.getDate()+n); return dateKey(d); }
+function cnDate(k){ const d = parseKey(k); return (d.getMonth()+1) + '月' + d.getDate() + '日 ' + WEEK[d.getDay()]; }
+function fmtTime(ts){
+  const d = new Date(ts);
+  return pad2(d.getMonth()+1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+function shiftMonth(ym, n){
+  const [y,m] = ym.split('-').map(Number);
+  const d = new Date(y, m-1+n, 1);
+  return d.getFullYear() + '-' + pad2(d.getMonth()+1);
+}
+
+/* ---------------- 默认数据 ---------------- */
+function defaultShop(){
+  return [
+    {id:uid(), type:'avatar', name:'熊猫',      icon:'🐼', value:'🐼', cost:30,  enabled:true},
+    {id:uid(), type:'avatar', name:'小老虎',    icon:'🐯', value:'🐯', cost:45,  enabled:true},
+    {id:uid(), type:'avatar', name:'小章鱼',    icon:'🐙', value:'🐙', cost:50,  enabled:true},
+    {id:uid(), type:'avatar', name:'独角兽',    icon:'🦄', value:'🦄', cost:60,  enabled:true},
+    {id:uid(), type:'avatar', name:'小恐龙',    icon:'🦖', value:'🦖', cost:70,  enabled:true},
+    {id:uid(), type:'avatar', name:'小狮子',    icon:'🦁', value:'🦁', cost:55,  enabled:true},
+    {id:uid(), type:'theme',  name:'海洋主题',  icon:'🌊', value:'ocean',    cost:80,  enabled:true},
+    {id:uid(), type:'theme',  name:'森林主题',  icon:'🌳', value:'forest',   cost:100, enabled:true},
+    {id:uid(), type:'theme',  name:'太空主题',  icon:'🚀', value:'space',    cost:120, enabled:true},
+    {id:uid(), type:'theme',  name:'恐龙主题',  icon:'🦕', value:'dino',     cost:150, enabled:true},
+    {id:uid(), type:'theme',  name:'公主主题',  icon:'👑', value:'princess', cost:150, enabled:true},
+    {id:uid(), type:'reward', name:'看动画片 30 分钟', icon:'📺', value:'', cost:20,  enabled:true},
+    {id:uid(), type:'reward', name:'睡前多读一个故事', icon:'📚', value:'', cost:15,  enabled:true},
+    {id:uid(), type:'reward', name:'玩 20 分钟游戏',   icon:'🎮', value:'', cost:25,  enabled:true},
+    {id:uid(), type:'reward', name:'选周末晚餐',       icon:'🍕', value:'', cost:40,  enabled:true},
+    {id:uid(), type:'reward', name:'周末出去玩',       icon:'🎡', value:'', cost:100, enabled:true}
+  ];
+}
+
+function defaultState(){
+  return {
+    v: 1,
+    profile: {
+      name: '小宝贝',
+      avatar: '🐻',
+      theme: 'candy',
+      pin: '1234',
+      soundOn: true,
+      ownedAvatars: ['🐻','🐰','🐱'],
+      ownedThemes: ['candy'],
+      createdAt: Date.now()
+    },
+    pet: { exp: 0 },
+    tasks: [
+      {id:uid(), title:'读故事 15 分钟', icon:'📖', points:5, repeat:'daily',   days:[], date:''},
+      {id:uid(), title:'口算练习',       icon:'✏️', points:5, repeat:'weekday', days:[], date:''},
+      {id:uid(), title:'练琴 20 分钟',   icon:'🎹', points:6, repeat:'custom',  days:[1,3,5], date:''},
+      {id:uid(), title:'整理书包',       icon:'🎒', points:3, repeat:'daily',   days:[], date:''},
+      {id:uid(), title:'背 5 个单词',    icon:'🔤', points:4, repeat:'weekday', days:[], date:''}
+    ],
+    records: {},   // 'YYYY-MM-DD' -> { taskId: timestamp }
+    days: {},      // 'YYYY-MM-DD' -> { total: 当天作业数 }
+    ledger: [{id:uid(), ts:Date.now(), delta:20, reason:'欢迎礼物 🎁', kind:'gift'}],
+    flags: {},     // 'alldone:日期' / 'box:日期'
+    shop: defaultShop(),
+    coupons: [],
+    streakLog: [],
+    lastExport: 0
+  };
+}
+
+/* ---------------- 读写 ---------------- */
+let S;
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return defaultState();
+    return migrate(JSON.parse(raw));
+  }catch(e){
+    console.warn('读取数据失败', e);
+    return defaultState();
+  }
+}
+
+function migrate(o){
+  const d = defaultState();
+  const s = Object.assign({}, d, o || {});
+  s.profile = Object.assign({}, d.profile, (o && o.profile) || {});
+  s.pet     = Object.assign({}, d.pet, (o && o.pet) || {});
+  s.records = (o && o.records) || {};
+  s.days    = (o && o.days) || {};
+  s.flags   = (o && o.flags) || {};
+  s.ledger    = Array.isArray(o && o.ledger)    ? o.ledger    : d.ledger;
+  s.tasks     = Array.isArray(o && o.tasks)     ? o.tasks     : d.tasks;
+  s.shop      = Array.isArray(o && o.shop)      ? o.shop      : d.shop;
+  s.coupons   = Array.isArray(o && o.coupons)   ? o.coupons   : [];
+  s.streakLog = Array.isArray(o && o.streakLog) ? o.streakLog : [];
+  if(!Array.isArray(s.profile.ownedAvatars)) s.profile.ownedAvatars = ['🐻'];
+  if(!Array.isArray(s.profile.ownedThemes))  s.profile.ownedThemes  = ['candy'];
+  return s;
+}
+
+function save(){
+  try{
+    localStorage.setItem(KEY, JSON.stringify(S));
+  }catch(e){
+    if(!save.warned){
+      save.warned = true;
+      toast('⚠️ 数据保存失败，请勿使用无痕模式');
+    }
+  }
+}
+
+/* ---------------- 业务计算 ---------------- */
+function getPoints(){
+  return S.ledger.reduce((a,e)=> a + (Number(e.delta)||0), 0);
+}
+function totalEarned(){
+  return S.ledger.filter(e=>e.delta>0).reduce((a,e)=> a+e.delta, 0);
+}
+function addLedger(delta, reason, kind='other', extra){
+  S.ledger.push(Object.assign({id:uid(), ts:Date.now(), delta, reason, kind}, extra||{}));
+  save();
+}
+function tasksFor(key){
+  const wd = parseKey(key).getDay();
+  return S.tasks.filter(t=>{
+    if(t.repeat === 'daily')   return true;
+    if(t.repeat === 'weekday') return wd >= 1 && wd <= 5;
+    if(t.repeat === 'custom')  return (t.days||[]).includes(wd);
+    if(t.repeat === 'once')    return t.date === key;
+    return false;
+  });
+}
+function schedText(t){
+  if(t.repeat === 'daily')   return '每天';
+  if(t.repeat === 'weekday') return '周一到周五';
+  if(t.repeat === 'once'){
+    if(!t.date) return '仅一次';
+    const d = parseKey(t.date);
+    return '仅 ' + (d.getMonth()+1) + '月' + d.getDate() + '日';
+  }
+  if(t.repeat === 'custom'){
+    const ds = (t.days||[]).slice().sort((a,b)=>a-b);
+    return ds.length ? ds.map(d=>WEEK[d].replace('周','')).join('、') : '未设置';
+  }
+  return '';
+}
+function computeStreak(){
+  let n = 0, k = today();
+  const has = key => {
+    const r = S.records[key];
+    return !!(r && Object.keys(r).length);
+  };
+  if(!has(k)) k = addDays(k, -1);
+  let guard = 0;
+  while(has(k) && guard < 4000){
+    n++; guard++;
+    k = addDays(k, -1);
+  }
+  return n;
+}
+function petStage(exp){
+  let i = 0;
+  for(let j=0;j<PET_STAGES.length;j++) if(exp >= PET_STAGES[j].need) i = j;
+  return Object.assign({idx:i}, PET_STAGES[i]);
+}
+function petExp(n){
+  const before = petStage(S.pet.exp).idx;
+  S.pet.exp += n;
+  const after = petStage(S.pet.exp);
+  save();
+  if(after.idx > before){
+    setTimeout(()=>{
+      sound('level'); confetti(30);
+      toast('宠物升级啦！' + after.emoji + ' ' + after.name);
+    }, 300);
+  }
+}
+function checkMilestone(){
+  const n = computeStreak();
+  if(!MILESTONES.includes(n)) return;
+  const run = [];
+  let k = today();
+  for(let i=0;i<n;i++){ run.push(k); k = addDays(k,-1); }
+  const dup = S.streakLog.some(x => x.streak === n && run.includes(x.date));
+  if(dup) return;
+  const bonus = n===3?5 : n===7?10 : n===14?20 : n===30?40 : n===50?60 : 100;
+  S.streakLog.push({streak:n, date:today(), bonus});
+  addLedger(bonus, '连续打卡 ' + n + ' 天奖励 🔥', 'streak');
+  setTimeout(()=>{
+    sound('level'); confetti(30);
+    toast('连续打卡 ' + n + ' 天！额外奖励 ' + bonus + ' 积分 🔥');
+  }, 700);
+}
+
+/* ---------------- 音效 ---------------- */
+let AC = null;
+function ac(){
+  if(!AC){
+    try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ AC = null; }
+  }
+  if(AC && AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function beep(freq, dur=0.12, type='sine', gain=0.05, delay=0){
+  const a = ac(); if(!a) return;
+  const t = a.currentTime + delay;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(gain, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(a.destination);
+  o.start(t); o.stop(t + dur + 0.03);
+}
+function sound(kind){
+  if(!S || !S.profile.soundOn) return;
+  if(kind === 'ding'){ beep(880,.12,'sine',.06); beep(1320,.16,'sine',.045,.07); }
+  else if(kind === 'coin'){ beep(988,.09,'square',.035); beep(1319,.15,'square',.035,.08); }
+  else if(kind === 'level'){ [523,659,784,1047].forEach((f,i)=>beep(f,.2,'triangle',.05,i*.09)); }
+  else if(kind === 'win'){ [523,659,784,1047,1319].forEach((f,i)=>beep(f,.24,'sine',.05,i*.1)); }
+  else if(kind === 'pop'){ beep(620,.06,'sine',.05); }
+}
+
+/* ---------------- 特效 ---------------- */
+function confetti(n=22){
+  const layer = $('#fx'); if(!layer) return;
+  const colors = ['#ff6fae','#ffd93d','#59c4ff','#7be495','#b06cf0','#ff9f43','#ff5d8f'];
+  for(let i=0;i<n;i++){
+    const el = document.createElement('i');
+    el.className = 'confetti';
+    const size = 6 + Math.random()*9;
+    el.style.left = (6 + Math.random()*88) + 'vw';
+    el.style.width = el.style.height = size + 'px';
+    el.style.background = colors[Math.floor(Math.random()*colors.length)];
+    el.style.setProperty('--x', (Math.random()*140-70) + 'px');
+    el.style.setProperty('--r', (Math.random()*900-450) + 'deg');
+    el.style.animationDelay = (Math.random()*.16) + 's';
+    if(Math.random() < .45) el.style.borderRadius = '50%';
+    layer.appendChild(el);
+    setTimeout(()=>el.remove(), 1600);
+  }
+}
+let toastTimer = null;
+function toast(msg){
+  const el = $('#toast'); if(!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 2200);
+}
+function floatPoints(text){
+  const pill = $('#ptsPill'); if(!pill) return;
+  const r = pill.getBoundingClientRect();
+  const el = document.createElement('div');
+  el.className = 'float-pts';
+  el.textContent = text;
+  el.style.left = (r.left + r.width/2) + 'px';
+  el.style.top = (r.top + r.height) + 'px';
+  $('#fx').appendChild(el);
+  setTimeout(()=>el.remove(), 1100);
+}
+
+/* ---------------- 弹窗 ---------------- */
+function openModal(html){
+  $('#modal-root').innerHTML =
+    '<div class="modal-mask" data-mask="1"><div class="modal">' + html + '</div></div>';
+}
+function closeModal(){ $('#modal-root').innerHTML = ''; }
+let pendingConfirm = null;
+function askConfirm(msg, fn){
+  pendingConfirm = fn;
+  openModal(
+    '<h3 class="m-title">' + esc(msg) + '</h3>' +
+    '<div class="m-actions">' +
+      '<button class="btn ghost" data-action="close">取消</button>' +
+      '<button class="btn danger" data-action="confirm-yes">确定</button>' +
+    '</div>'
+  );
+}
+
+/* =====================================================================
+   视图：首页
+   ===================================================================== */
+function viewHome(){
+  const k = today();
+  const list = tasksFor(k);
+  const rec = S.records[k] || {};
+  const done = list.filter(t=>rec[t.id]).length;
+  const pct = list.length ? Math.round(done/list.length*100) : 0;
+  const st = petStage(S.pet.exp);
+  const nx = PET_STAGES[st.idx+1];
+  const petPct = nx ? Math.min(100, Math.round((S.pet.exp - st.need) / (nx.need - st.need) * 100)) : 100;
+  const boxOpen = !!S.flags['box:'+k];
+  const allDone = list.length > 0 && done === list.length;
+  const hour = new Date().getHours();
+  const greet = hour < 11 ? '早上好' : hour < 14 ? '中午好' : hour < 18 ? '下午好' : '晚上好';
+  const streak = computeStreak();
+
+  return (
+    '<div class="hero">' +
+      '<div class="hero-row">' +
+        '<div>' +
+          '<div class="hero-title">' + greet + '，' + esc(S.profile.name) + '！</div>' +
+          '<div class="hero-date">' + cnDate(k) + '</div>' +
+        '</div>' +
+        '<button class="pet" data-action="pet-tap" aria-label="宠物">' +
+          '<span>' + st.emoji + '</span>' +
+          '<span class="pet-lv">Lv.' + (st.idx+1) + '</span>' +
+        '</button>' +
+      '</div>' +
+      '<div class="progress"><span style="width:' + pct + '%"></span></div>' +
+      '<div class="hero-foot">' +
+        '<span>今日进度 ' + done + '/' + list.length + '</span>' +
+        '<span>' + st.name + ' · 经验 ' + S.pet.exp + '</span>' +
+      '</div>' +
+    '</div>' +
+
+    (list.length ? '' :
+      '<div class="card empty">今天还没有安排作业<br><span class="small">请家长点右上角 ⚙️ 添加</span></div>') +
+
+    '<div class="section-title"><h2>今天的作业</h2>' +
+      '<span class="small muted">' + done + '/' + list.length + (streak ? ' · 连续 ' + streak + ' 天' : '') + '</span></div>' +
+
+    list.map(function(t){
+      const ok = !!rec[t.id];
+      return '<button class="task' + (ok ? ' done' : '') + '" data-action="check" data-id="' + t.id + '">' +
+        '<span class="t-icon">' + (t.icon || '📘') + '</span>' +
+        '<span class="t-main">' +
+          '<span class="t-title">' + esc(t.title) + '</span>' +
+          '<span class="t-sub">' + schedText(t) + ' · +' + t.points + ' 积分</span>' +
+        '</span>' +
+        '<span class="t-check">' + (ok ? '✓' : '') + '</span>' +
+      '</button>';
+    }).join('') +
+
+    (allDone ?
+      '<div class="box-card card' + (boxOpen ? ' opened' : '') + '">' +
+        '<div class="box-emoji">' + (boxOpen ? '🎉' : '🎁') + '</div>' +
+        '<div class="box-txt">' +
+          '<div class="box-title">' + (boxOpen ? '今天全部完成，太棒了！' : '全部完成，开个盲盒吧！') + '</div>' +
+          '<div class="box-sub">' + (boxOpen ? '明天继续保持哦' : '里面有意外的积分奖励') + '</div>' +
+        '</div>' +
+        (boxOpen ? '' : '<button class="btn small" data-action="box">开启</button>') +
+      '</div>' : '') +
+
+    '<div class="tip-strip">' + (streak >= 3 ? '🔥 连续打卡 ' + streak + ' 天，继续保持！' : '每天打卡，宠物就会长大一点点 🐣') + '</div>'
+  );
+}
+
+/* =====================================================================
+   视图：商城
+   ===================================================================== */
+function viewShop(){
+  const pts = getPoints();
+  const cats = [['all','全部'],['avatar','头像'],['theme','主题'],['reward','奖励']];
+  const items = S.shop
+    .filter(function(i){ return i.enabled !== false; })
+    .filter(function(i){ return ui.shopCat === 'all' || i.type === ui.shopCat; });
+
+  return (
+    '<div class="wallet">' +
+      '<div><div class="wallet-label">我的积分</div><div class="wallet-pts">💰 ' + pts + '</div></div>' +
+      '<div class="small" style="opacity:.9;text-align:right;line-height:1.6">打卡赚积分<br>兑换喜欢的</div>' +
+    '</div>' +
+    '<div class="cats">' +
+      cats.map(function(c){
+        return '<button class="chip' + (ui.shopCat===c[0] ? ' sel' : '') + '" data-action="cat" data-k="' + c[0] + '">' + c[1] + '</button>';
+      }).join('') +
+    '</div>' +
+    '<div class="grid g2">' + items.map(function(it){ return itemCard(it, pts); }).join('') + '</div>' +
+    (items.length ? '' : '<div class="card empty">这个分类还没有商品<br><span class="small">家长可以在后台添加</span></div>')
+  );
+}
+
+function itemCard(it, pts){
+  const isAv = it.type === 'avatar';
+  const isTh = it.type === 'theme';
+  const owned = isAv ? S.profile.ownedAvatars.indexOf(it.value) >= 0
+              : isTh ? S.profile.ownedThemes.indexOf(it.value) >= 0
+              : false;
+  const using = isAv ? S.profile.avatar === it.value
+              : isTh ? S.profile.theme === it.value
+              : false;
+  const afford = pts >= it.cost;
+  const theme = isTh ? THEMES[it.value] : null;
+
+  let btnText, disabled = false, cls = 'btn small';
+  if(owned && using) { btnText = '使用中'; disabled = true; cls = 'btn small locked'; }
+  else if(owned)     { btnText = '换上'; cls = 'btn small ghost'; }
+  else if(afford)    { btnText = '兑换'; }
+  else               { btnText = '差 ' + (it.cost - pts) + ' 分'; disabled = true; cls = 'btn small locked'; }
+
+  return (
+    '<div class="shop-item' + (owned ? ' owned' : '') + '">' +
+      (theme ? '<div class="si-swatch" style="background:linear-gradient(135deg,' + theme.bg1 + ',' + theme.bg2 + ')"></div>' : '') +
+      '<div class="si-icon">' + (theme ? theme.emoji : (it.icon || '🎁')) + '</div>' +
+      '<div class="si-name">' + esc(it.name) + '</div>' +
+      '<div class="si-cost">' + (owned ? '已拥有' : '💰 ' + it.cost) + '</div>' +
+      '<button class="' + cls + '" data-action="redeem" data-id="' + it.id + '"' +
+        (disabled ? ' disabled' : '') + '>' + btnText + '</button>' +
+    '</div>'
+  );
+}
+
+/* =====================================================================
+   视图：日历
+   ===================================================================== */
+function viewCal(){
+  const ym = ui.calMonth;
+  const parts = ym.split('-');
+  const y = Number(parts[0]), m = Number(parts[1]);
+  const firstDow = new Date(y, m-1, 1).getDay();
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const tk = today();
+
+  let cells = '';
+  for(let i=0;i<firstDow;i++) cells += '<div class="cal-day blank"></div>';
+  let monthDone = 0;
+  for(let d=1; d<=daysInMonth; d++){
+    const k = y + '-' + pad2(m) + '-' + pad2(d);
+    const recObj = S.records[k] || {};
+    const cnt = Object.keys(recObj).length;
+    if(cnt > 0) monthDone++;
+    const tot = (S.days[k] && S.days[k].total) || tasksFor(k).length || 1;
+    const lvl = cnt === 0 ? 0 : (cnt >= tot ? 2 : 1);
+    cells += '<button class="cal-day lvl' + lvl +
+      (k === tk ? ' today' : '') + (k === ui.selDay ? ' sel' : '') +
+      '" data-action="cal-day" data-k="' + k + '">' + d + '</button>';
+  }
+
+  const dk = ui.selDay;
+  const dRec = S.records[dk] || {};
+  const items = Object.keys(dRec).map(function(tid){
+    return {task: S.tasks.find(function(t){return t.id===tid;}), ts: dRec[tid]};
+  });
+  const dayEntries = S.ledger.filter(function(e){
+    return dateKey(new Date(e.ts)) === dk;
+  }).sort(function(a,b){ return b.ts - a.ts; });
+
+  return (
+    '<div class="card">' +
+      '<div class="cal-head-row">' +
+        '<h2>' + y + ' 年 ' + m + ' 月</h2>' +
+        '<div class="cal-nav">' +
+          '<button class="icon-btn" data-action="cal-prev">‹</button>' +
+          '<button class="icon-btn" data-action="cal-next">›</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="cal-grid">' +
+        ['日','一','二','三','四','五','六'].map(function(w){ return '<div class="cal-wd">' + w + '</div>'; }).join('') +
+        cells +
+      '</div>' +
+      '<div class="stats">' +
+        '<div class="stat"><b>' + monthDone + '</b><span>本月打卡天数</span></div>' +
+        '<div class="stat"><b>' + computeStreak() + '</b><span>连续打卡</span></div>' +
+        '<div class="stat"><b>' + totalEarned() + '</b><span>累计积分</span></div>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<h3>' + cnDate(dk) + '</h3>' +
+      (items.length ?
+        items.map(function(x){
+          const t = x.task;
+          return '<div class="p-row">' +
+            '<span class="t-icon small">' + (t ? (t.icon || '📘') : '📘') + '</span>' +
+            '<div class="p-row-main">' +
+              '<div class="p-row-title">' + (t ? esc(t.title) : '已删除的作业') + '</div>' +
+              '<div class="small muted">' + fmtTime(x.ts) + '</div>' +
+            '</div>' +
+            '<span class="mini">+' + (t ? t.points : 0) + '</span>' +
+          '</div>';
+        }).join('')
+        : '<div class="muted small" style="padding:6px 0">这天没有打卡记录</div>') +
+    '</div>' +
+
+    '<div class="card">' +
+      '<h3>当天积分变化</h3>' +
+      (dayEntries.length ?
+        dayEntries.map(function(e){
+          return '<div class="lg-row">' +
+            '<div class="lg-main"><div class="small">' + esc(e.reason) + '</div>' +
+            '<div class="small muted">' + fmtTime(e.ts) + '</div></div>' +
+            '<div class="lg-delta ' + (e.delta>0?'plus':'minus') + '">' + (e.delta>0?'+':'') + e.delta + '</div>' +
+          '</div>';
+        }).join('')
+        : '<div class="muted small" style="padding:6px 0">这天没有积分变化</div>') +
+    '</div>'
+  );
+}
+
+/* =====================================================================
+   视图：我的
+   ===================================================================== */
+function viewMe(){
+  const ownedAv = S.profile.ownedAvatars;
+  const ownedTh = S.profile.ownedThemes;
+  const st = petStage(S.pet.exp);
+  const nx = PET_STAGES[st.idx+1];
+  const petPct = nx ? Math.min(100, Math.round((S.pet.exp - st.need)/(nx.need - st.need)*100)) : 100;
+  const coupons = S.coupons.slice().sort(function(a,b){
+    if(a.status !== b.status) return a.status === 'unused' ? -1 : 1;
+    return b.ts - a.ts;
+  });
+
+  return (
+    '<div class="card">' +
+      '<div class="row-between"><h3 style="margin:0">我的头像</h3>' +
+        '<span class="small muted">已拥有 ' + ownedAv.length + ' / ' + AVATARS.length + '</span></div>' +
+      '<div style="height:10px"></div>' +
+      '<div class="av-grid">' +
+        AVATARS.map(function(a){
+          const owned = ownedAv.indexOf(a.v) >= 0;
+          return '<button class="av' + (S.profile.avatar === a.v ? ' sel' : '') + (owned ? '' : ' lock') +
+            '" data-action="set-avatar" data-v="' + a.v + '" data-owned="' + (owned?1:0) + '">' +
+            '<span class="av-e">' + a.v + '</span>' +
+            '<span class="av-n">' + (owned ? a.n : '🔒 去商城') + '</span>' +
+          '</button>';
+        }).join('') +
+      '</div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<div class="row-between"><h3 style="margin:0">界面主题</h3>' +
+        '<span class="small muted">已拥有 ' + ownedTh.length + ' / ' + Object.keys(THEMES).length + '</span></div>' +
+      '<div style="height:10px"></div>' +
+      '<div class="th-grid">' +
+        Object.keys(THEMES).map(function(key){
+          const t = THEMES[key];
+          const owned = ownedTh.indexOf(key) >= 0;
+          return '<button class="th' + (S.profile.theme === key ? ' sel' : '') + (owned ? '' : ' lock') +
+            '" data-action="set-theme" data-k="' + key + '" data-owned="' + (owned?1:0) + '">' +
+            '<span class="sw" style="background:linear-gradient(135deg,' + t.bg1 + ',' + t.bg2 + ')">' + t.emoji + '</span>' +
+            '<span><span class="th-n">' + t.name + '</span><br>' +
+            '<span class="th-s">' + (owned ? (S.profile.theme === key ? '使用中' : '已拥有') : '🔒 未解锁') + '</span></span>' +
+          '</button>';
+        }).join('') +
+      '</div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<h3>我的宠物</h3>' +
+      '<div style="display:flex;align-items:center;gap:14px">' +
+        '<div style="font-size:44px">' + st.emoji + '</div>' +
+        '<div style="flex:1;min-width:0">' +
+          '<div style="font-weight:800">' + st.name + '　<span class="small muted">Lv.' + (st.idx+1) + '</span></div>' +
+          '<div class="small muted" style="margin:2px 0 7px">经验 ' + S.pet.exp + (nx ? ' / ' + nx.need : '（已满级）') + '</div>' +
+          '<div class="progress" style="background:var(--soft)"><span style="width:' + petPct + '%;background:linear-gradient(90deg,var(--primary),var(--accent))"></span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="small muted" style="margin-top:10px">每次打卡宠物都会得到经验，慢慢就会长大。</div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<div class="row-between"><h3 style="margin:0">我的兑换券</h3>' +
+        '<span class="small muted">' + coupons.filter(function(c){return c.status==='unused';}).length + ' 张可用</span></div>' +
+      '<div style="height:6px"></div>' +
+      (coupons.length ?
+        coupons.map(function(c){
+          return '<div class="coupon' + (c.status === 'used' ? ' used' : '') + '">' +
+            '<div class="c-ico">' + (c.icon || '🎁') + '</div>' +
+            '<div class="c-main"><div class="c-name">' + esc(c.name) + '</div>' +
+              '<div class="c-sub">' + fmtTime(c.ts) + ' 兑换</div></div>' +
+            '<span class="badge' + (c.status === 'used' ? '' : ' ok') + '">' + (c.status === 'used' ? '已使用' : '待使用') + '</span>' +
+          '</div>';
+        }).join('')
+        : '<div class="muted small" style="padding:6px 0">还没有兑换券，去商城看看吧</div>') +
+      '<div class="small muted" style="margin-top:8px">兑换券由家长核验后标记为已使用。</div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<div class="row-between" style="margin:0">' +
+        '<div><div style="font-weight:700">打卡音效</div><div class="small muted">关闭后安静无声</div></div>' +
+        '<button class="switch' + (S.profile.soundOn ? ' on' : '') + '" data-action="sound-toggle" aria-label="音效开关"></button>' +
+      '</div>' +
+    '</div>' +
+
+    '<div style="text-align:center;padding:6px 0 20px">' +
+      '<button class="btn ghost small" data-action="parent">🔑 家长模式</button>' +
+      '<div class="small muted" style="margin-top:12px">数据保存在本机浏览器 · 建议每周备份一次</div>' +
+    '</div>'
+  );
+}
+
+/* =====================================================================
+   渲染
+   ===================================================================== */
+let view = 'home';
+const ui = {
+  shopCat: 'all',
+  calMonth: today().slice(0,7),
+  selDay: today()
+};
+let parentOpen = false, parentAuthed = false, pinBuf = '', parentTab = 'tasks';
+
+function render(){
+  document.body.dataset.theme = S.profile.theme;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute('content', THEMES[S.profile.theme] ? THEMES[S.profile.theme].bg1 : '#ff6fae');
+  renderTop();
+  const el = $('#view');
+  if(view === 'home')      el.innerHTML = viewHome();
+  else if(view === 'shop') el.innerHTML = viewShop();
+  else if(view === 'cal')  el.innerHTML = viewCal();
+  else                     el.innerHTML = viewMe();
+  renderTabs();
+  if(parentOpen) renderParent();
+}
+
+function renderTop(){
+  const pts = getPoints();
+  const st = computeStreak();
+  $('#topbar').innerHTML =
+    '<div class="wrap" style="padding-top:0;padding-bottom:0">' +
+      '<div class="top-inner">' +
+        '<div class="who">' +
+          '<div class="avatar-me">' + esc(S.profile.avatar) + '</div>' +
+          '<div>' +
+            '<div class="who-name">' + esc(S.profile.name) + '</div>' +
+            '<div class="who-sub">' + (st > 0 ? '连续 ' + st + ' 天打卡' : '今天也要加油哦') + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="hdr-right">' +
+          '<div class="pill" id="ptsPill">💰 <b>' + pts + '</b></div>' +
+          (st > 0 ? '<div class="pill fire">🔥 <b>' + st + '</b></div>' : '') +
+          '<button class="icon-btn" data-action="parent" aria-label="家长模式">⚙️</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+}
+
+function renderTabs(){
+  const tabs = [['home','打卡','🏠'],['shop','商城','🛒'],['cal','日历','📅'],['me','我的','🎨']];
+  $('#tabbar').innerHTML = '<div class="tab-inner">' +
+    tabs.map(function(t){
+      return '<button class="tab' + (view === t[0] ? ' on' : '') + '" data-action="tab" data-v="' + t[0] + '">' +
+        '<i>' + t[2] + '</i><span>' + t[1] + '</span></button>';
+    }).join('') + '</div>';
+}
+
+function go(v){
+  view = v;
+  window.scrollTo(0,0);
+  render();
+}
+
+/* =====================================================================
+   打卡逻辑
+   ===================================================================== */
+function checkIn(id){
+  const k = today();
+  const t = S.tasks.find(function(x){ return x.id === id; });
+  if(!t) return;
+  const r = S.records[k] || (S.records[k] = {});
+  if(r[id]){ toast('这项今天已经打过卡啦 ✅'); return; }
+
+  if(!S.days[k]) S.days[k] = {total: tasksFor(k).length};
+  r[id] = Date.now();
+
+  addLedger(t.points, '完成「' + t.title + '」', 'task', {taskId:id, date:k});
+  petExp(6);
+  checkMilestone();
+  save();
+
+  const list = tasksFor(k);
+  const all = list.length > 0 && list.every(function(x){ return r[x.id]; });
+
+  if(all && !S.flags['alldone:'+k]){
+    S.flags['alldone:'+k] = true;
+    addLedger(3, '今日任务全部完成 🎉', 'alldone');
+    petExp(10);
+    save();
+  }
+
+  render();
+  sound('ding');
+  confetti(16);
+  floatPoints('+' + t.points);
+
+  if(all){
+    setTimeout(function(){
+      sound('win'); confetti(44);
+      toast('全部完成！额外奖励 3 积分，盲盒已解锁 🎁');
+    }, 420);
+  }
+}
+
+function openBox(){
+  const k = today();
+  if(S.flags['box:'+k]){ toast('今天的盲盒已经开过啦，明天再来'); return; }
+  const list = tasksFor(k);
+  const rec = S.records[k] || {};
+  if(!list.length || list.some(function(t){ return !rec[t.id]; })){
+    toast('完成今天所有作业才能开盲盒哦');
+    return;
+  }
+  S.flags['box:'+k] = true;
+
+  const pool = [
+    {e:'💎', t:'points', v:5,  w:30, n:'5 积分'},
+    {e:'💎', t:'points', v:10, w:22, n:'10 积分'},
+    {e:'💎', t:'points', v:20, w:8,  n:'20 积分'},
+    {e:'🍬', t:'pet',    v:15, w:25, n:'宠物经验 +15'},
+    {e:'🍭', t:'pet',    v:30, w:15, n:'宠物经验 +30'}
+  ];
+  let total = pool.reduce(function(a,x){ return a+x.w; },0);
+  let roll = Math.random()*total, pick = pool[0];
+  for(let i=0;i<pool.length;i++){
+    roll -= pool[i].w;
+    if(roll <= 0){ pick = pool[i]; break; }
+  }
+
+  if(pick.t === 'points') addLedger(pick.v, '盲盒奖励 🎁', 'box');
+  else petExp(pick.v);
+  save();
+  render();
+  sound('win');
+  confetti(50);
+  openModal(
+    '<div class="box-reveal">' +
+      '<div class="br-emoji">' + pick.e + '</div>' +
+      '<div class="br-title">恭喜！</div>' +
+      '<div class="br-text">获得 ' + pick.n + '</div>' +
+      '<button class="btn" data-action="close" style="width:100%">太棒了</button>' +
+    '</div>'
+  );
+}
+
+/* =====================================================================
+   商城兑换
+   ===================================================================== */
+function redeem(id){
+  const it = S.shop.find(function(x){ return x.id === id; });
+  if(!it) return;
+  const isAv = it.type === 'avatar';
+  const isTh = it.type === 'theme';
+  const owned = isAv ? S.profile.ownedAvatars.indexOf(it.value) >= 0
+              : isTh ? S.profile.ownedThemes.indexOf(it.value) >= 0
+              : false;
+
+  if(owned){
+    if(isAv) S.profile.avatar = it.value;
+    if(isTh) S.profile.theme = it.value;
+    save(); render(); sound('pop'); toast('已换上啦');
+    return;
+  }
+  if(it.cost > getPoints()){ toast('积分还差一点，继续打卡吧 💪'); return; }
+
+  openModal(
+    '<h3 class="m-title">确认兑换</h3>' +
+    '<div class="confirm-box">' +
+      '<div class="cf-icon">' + (it.icon || '🎁') + '</div>' +
+      '<div class="cf-name">' + esc(it.name) + '</div>' +
+      '<div class="cf-cost">消耗 ' + it.cost + ' 积分</div>' +
+    '</div>' +
+    '<div class="m-actions">' +
+      '<button class="btn ghost" data-action="close">再想想</button>' +
+      '<button class="btn" data-action="do-redeem" data-id="' + it.id + '">确定兑换</button>' +
+    '</div>'
+  );
+}
+
+function doRedeem(id){
+  const it = S.shop.find(function(x){ return x.id === id; });
+  if(!it) return;
+  if(it.cost > getPoints()){ closeModal(); toast('积分不够啦'); return; }
+
+  addLedger(-it.cost, '兑换「' + it.name + '」', 'shop', {itemId:it.id});
+  if(it.type === 'avatar'){
+    S.profile.ownedAvatars.push(it.value);
+    S.profile.avatar = it.value;
+  } else if(it.type === 'theme'){
+    S.profile.ownedThemes.push(it.value);
+    S.profile.theme = it.value;
+  } else {
+    S.coupons.push({
+      id: uid(), itemId: it.id, name: it.name, icon: it.icon || '🎁',
+      cost: it.cost, ts: Date.now(), status: 'unused'
+    });
+  }
+  save(); closeModal(); render();
+  sound('coin'); confetti(28);
+  toast(it.type === 'reward' ? '兑换成功！券已放进「我的兑换券」' : '兑换成功，已经换上了！');
+}
+
+/* =====================================================================
+   家长模式 —— 界面
+   ===================================================================== */
+function renderParent(){
+  const el = $('#parent');
+  if(!parentOpen){ el.classList.add('hidden'); el.innerHTML=''; return; }
+  el.classList.remove('hidden');
+  if(!parentAuthed){ el.innerHTML = parentPinHTML(); return; }
+  el.innerHTML = parentShellHTML();
+}
+
+function parentPinHTML(){
+  return (
+    '<div class="p-inner">' +
+      '<div class="p-head">' +
+        '<div class="p-title">家长模式</div>' +
+        '<button class="icon-btn" data-action="parent-close">关闭</button>' +
+      '</div>' +
+      '<div class="pin-wrap">' +
+        '<div class="pin-dots" id="pin_dots">' +
+          [0,1,2,3].map(function(i){ return '<span class="' + (pinBuf.length>i?'on':'') + '"></span>'; }).join('') +
+        '</div>' +
+        '<div class="pin-hint">请输入 4 位家长密码</div>' +
+        '<div class="keypad">' +
+          [1,2,3,4,5,6,7,8,9].map(function(n){
+            return '<button class="key" data-action="pin" data-n="' + n + '">' + n + '</button>';
+          }).join('') +
+          '<button class="key ghost" data-action="pin-del">⌫</button>' +
+          '<button class="key" data-action="pin" data-n="0">0</button>' +
+          '<button class="key ghost" data-action="pin-clear">清空</button>' +
+        '</div>' +
+        (S.profile.pin === '1234'
+          ? '<div class="pin-hint small" style="margin-top:4px">初始密码是 1234，进入后可在「数据」里修改</div>'
+          : '<div class="pin-hint small" style="margin-top:4px">忘记密码可清除浏览器数据重新开始</div>') +
+      '</div>' +
+    '</div>'
+  );
+}
+
+function parentShellHTML(){
+  const tabs = [['tasks','作业'],['points','积分'],['shop','商城'],['coupons','兑换券'],['data','数据']];
+  return (
+    '<div class="p-inner">' +
+      '<div class="p-head">' +
+        '<div class="p-title">家长模式</div>' +
+        '<button class="icon-btn" data-action="parent-close">完成</button>' +
+      '</div>' +
+      '<div class="p-tabs">' +
+        tabs.map(function(t){
+          return '<button class="chip' + (parentTab === t[0] ? ' sel' : '') + '" data-action="ptab" data-k="' + t[0] + '">' + t[1] + '</button>';
+        }).join('') +
+      '</div>' +
+      parentBody() +
+    '</div>'
+  );
+}
+
+function parentBody(){
+  if(parentTab === 'tasks')   return pTasks();
+  if(parentTab === 'points')  return pPoints();
+  if(parentTab === 'shop')    return pShop();
+  if(parentTab === 'coupons') return pCoupons();
+  return pData();
+}
+
+function pTasks(){
+  const k = today();
+  const rec = S.records[k] || {};
+  const doneList = tasksFor(k).filter(function(t){ return rec[t.id]; });
+  return (
+    '<div class="card">' +
+      '<div class="row-between"><h3 style="margin:0">作业清单</h3>' +
+        '<button class="btn small" data-action="task-new">+ 添加</button></div>' +
+      (S.tasks.length ? S.tasks.map(function(t){
+        return '<div class="p-row">' +
+          '<span class="t-icon small">' + (t.icon || '📘') + '</span>' +
+          '<div class="p-row-main">' +
+            '<div class="p-row-title">' + esc(t.title) + '</div>' +
+            '<div class="small muted">' + schedText(t) + ' · +' + t.points + ' 分</div>' +
+          '</div>' +
+          '<button class="mini" data-action="task-edit" data-id="' + t.id + '">编辑</button>' +
+          '<button class="mini danger" data-action="task-del" data-id="' + t.id + '">删除</button>' +
+        '</div>';
+      }).join('') : '<div class="muted small" style="padding:10px 0">还没有作业，点「添加」创建第一条</div>') +
+    '</div>' +
+    '<div class="card">' +
+      '<h3>今天的打卡（' + doneList.length + '/' + tasksFor(k).length + '）</h3>' +
+      (doneList.length ? doneList.map(function(t){
+        return '<div class="p-row">' +
+          '<span class="t-icon small">' + (t.icon || '📘') + '</span>' +
+          '<div class="p-row-main">' +
+            '<div class="p-row-title">' + esc(t.title) + '</div>' +
+            '<div class="small muted">已完成 · +' + t.points + ' 分</div>' +
+          '</div>' +
+          '<button class="mini danger" data-action="revoke" data-id="' + t.id + '">撤销</button>' +
+        '</div>';
+      }).join('') : '<div class="muted small">今天还没有打卡记录</div>') +
+      '<div class="small muted" style="margin-top:10px">发现孩子误点或多点，可以在这里撤销并扣回积分。</div>' +
+    '</div>'
+  );
+}
+
+function pPoints(){
+  const entries = S.ledger.slice().sort(function(a,b){ return b.ts - a.ts; }).slice(0,50);
+  return (
+    '<div class="card">' +
+      '<div class="small muted">当前积分</div>' +
+      '<div class="big-pts">' + getPoints() + '</div>' +
+      '<div class="small muted">累计获得 ' + totalEarned() + ' · 共 ' + S.ledger.length + ' 条记录</div>' +
+    '</div>' +
+    '<div class="card">' +
+      '<h3>手动加减分</h3>' +
+      '<div class="field"><input class="input" id="adj_reason" placeholder="原因，例如：主动帮妈妈做家务"></div>' +
+      '<div class="field"><input class="input" id="adj_amt" type="number" min="1" inputmode="numeric" placeholder="积分数量"></div>' +
+      '<div class="m-actions" style="margin-top:0">' +
+        '<button class="btn ghost" data-action="adj" data-sign="-1">扣分</button>' +
+        '<button class="btn" data-action="adj" data-sign="1">加分</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="card">' +
+      '<h3>积分流水</h3>' +
+      '<div class="ledger">' +
+        (entries.length ? entries.map(function(e){
+          return '<div class="lg-row">' +
+            '<div class="lg-main" style="flex:1;min-width:0">' +
+              '<div class="small" style="font-weight:600">' + esc(e.reason) + '</div>' +
+              '<div class="small muted">' + fmtTime(e.ts) + '</div>' +
+            '</div>' +
+            '<div class="lg-delta ' + (e.delta>0?'plus':'minus') + '">' + (e.delta>0?'+':'') + e.delta + '</div>' +
+          '</div>';
+        }).join('') : '<div class="muted small">还没有记录</div>') +
+      '</div>' +
+    '</div>'
+  );
+}
+
+function pShop(){
+  return (
+    '<div class="card">' +
+      '<div class="row-between"><h3 style="margin:0">商城商品</h3>' +
+        '<button class="btn small" data-action="shop-new">+ 添加</button></div>' +
+      (S.shop.length ? S.shop.map(function(it){
+        const typeName = it.type === 'avatar' ? '头像' : it.type === 'theme' ? '主题' : '奖励';
+        return '<div class="p-row">' +
+          '<span class="t-icon small">' + (it.icon || '🎁') + '</span>' +
+          '<div class="p-row-main">' +
+            '<div class="p-row-title">' + esc(it.name) + (it.enabled === false ? '（已下架）' : '') + '</div>' +
+            '<div class="small muted">' + typeName + ' · 💰 ' + it.cost + '</div>' +
+          '</div>' +
+          '<button class="mini" data-action="shop-edit" data-id="' + it.id + '">编辑</button>' +
+          '<button class="mini danger" data-action="shop-del" data-id="' + it.id + '">删除</button>' +
+        '</div>';
+      }).join('') : '<div class="muted small">还没有商品</div>') +
+    '</div>' +
+    '<div class="card">' +
+      '<div class="small muted">现实奖励（看动画、出去玩等）兑换后会生成一张兑换券，在「兑换券」里核验。</div>' +
+    '</div>'
+  );
+}
+
+function pCoupons(){
+  const list = S.coupons.slice().sort(function(a,b){
+    if(a.status !== b.status) return a.status === 'unused' ? -1 : 1;
+    return b.ts - a.ts;
+  });
+  return (
+    '<div class="card">' +
+      '<h3>兑换券</h3>' +
+      (list.length ? list.map(function(c){
+        return '<div class="coupon' + (c.status === 'used' ? ' used' : '') + '">' +
+          '<div class="c-ico">' + (c.icon || '🎁') + '</div>' +
+          '<div class="c-main">' +
+            '<div class="c-name">' + esc(c.name) + '</div>' +
+            '<div class="c-sub">' + fmtTime(c.ts) + ' · ' + c.cost + ' 积分</div>' +
+          '</div>' +
+          (c.status === 'unused'
+            ? '<button class="mini" data-action="coupon-use" data-id="' + c.id + '">标记已使用</button>'
+            : '<span class="badge">已使用</span>') +
+        '</div>';
+      }).join('') : '<div class="muted small">还没有兑换券</div>') +
+    '</div>'
+  );
+}
+
+function pData(){
+  return (
+    '<div class="card">' +
+      '<h3>备份与恢复</h3>' +
+      '<div class="small muted" style="line-height:1.7;margin-bottom:12px">' +
+        '所有数据只保存在这台设备的浏览器里。换设备、清理浏览器缓存前，请先导出一份备份。' +
+      '</div>' +
+      '<div class="m-actions" style="margin-top:0">' +
+        '<button class="btn" data-action="export">导出备份</button>' +
+        '<button class="btn ghost" data-action="export-text">备份文本</button>' +
+      '</div>' +
+      '<div class="m-actions">' +
+        '<button class="btn ghost" data-action="import">导入备份</button>' +
+      '</div>' +
+      '<input type="file" id="import_file" accept=".json,application/json" hidden>' +
+      '<div class="small muted" style="margin-top:10px">上次备份：' +
+        (S.lastExport ? fmtTime(S.lastExport) : '还没有备份过') + '</div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<h3>孩子名字</h3>' +
+      '<div class="field"><input class="input" id="child_name" value="' + esc(S.profile.name) + '" maxlength="12"></div>' +
+      '<button class="btn small" data-action="save-name">保存名字</button>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<h3>修改家长密码</h3>' +
+      '<div class="field"><input class="input" id="pin_old" type="password" inputmode="numeric" maxlength="4" placeholder="当前密码"></div>' +
+      '<div class="field"><input class="input" id="pin_new" type="password" inputmode="numeric" maxlength="4" placeholder="新密码（4 位数字）"></div>' +
+      '<button class="btn small" data-action="save-pin">修改密码</button>' +
+    '</div>' +
+
+    '<div class="card danger-zone">' +
+      '<h3 style="color:var(--danger)">清空所有数据</h3>' +
+      '<div class="small muted" style="margin-bottom:12px">作业、积分、兑换记录会全部删除，且无法恢复。</div>' +
+      '<button class="btn danger small" data-action="reset">清空数据</button>' +
+    '</div>' +
+
+    '<div class="small muted" style="text-align:center;padding:8px 0 24px">作业打卡小达人 · 本地存储版</div>'
+  );
+}
+
+/* ---------------- 家长：作业编辑 ---------------- */
+function openTaskEditor(id){
+  const t = id ? S.tasks.find(function(x){ return x.id === id; }) : null;
+  const f = t || {id:'', title:'', icon:'📘', points:5, repeat:'daily', days:[1,3,5], date:today()};
+  openModal(
+    '<h3 class="m-title">' + (t ? '编辑作业' : '添加作业') + '</h3>' +
+    '<div class="field"><label>作业名称</label>' +
+      '<input class="input" id="f_title" maxlength="20" value="' + esc(f.title) + '" placeholder="例如：读故事 15 分钟"></div>' +
+    '<div class="field"><label>选个图标</label>' +
+      '<div class="icon-grid">' +
+        ICONS.map(function(em){
+          return '<button class="icon-opt' + (em === f.icon ? ' sel' : '') + '" data-action="icon-pick" data-em="' + em + '">' + em + '</button>';
+        }).join('') +
+      '</div>' +
+      '<input type="hidden" id="f_icon" value="' + f.icon + '">' +
+    '</div>' +
+    '<div class="field"><label>完成奖励积分</label>' +
+      '<input class="input" id="f_points" type="number" min="1" max="99" inputmode="numeric" value="' + f.points + '"></div>' +
+    '<div class="field"><label>重复方式</label>' +
+      '<select class="input" id="f_repeat">' +
+        '<option value="daily"'   + (f.repeat==='daily'   ? ' selected' : '') + '>每天</option>' +
+        '<option value="weekday"' + (f.repeat==='weekday' ? ' selected' : '') + '>周一到周五</option>' +
+        '<option value="custom"'  + (f.repeat==='custom'  ? ' selected' : '') + '>自定义星期</option>' +
+        '<option value="once"'    + (f.repeat==='once'    ? ' selected' : '') + '>只在某一天</option>' +
+      '</select>' +
+    '</div>' +
+    '<div class="field" id="f_days_wrap"' + (f.repeat === 'custom' ? '' : ' hidden') + '>' +
+      '<label>哪几天</label><div class="chips" id="f_days">' +
+        WEEK.map(function(w,i){
+          return '<button class="chip2' + ((f.days||[]).indexOf(i) >= 0 ? ' sel' : '') + '" data-action="day-toggle" data-d="' + i + '">' + w.replace('周','') + '</button>';
+        }).join('') +
+      '</div>' +
+    '</div>' +
+    '<div class="field" id="f_date_wrap"' + (f.repeat === 'once' ? '' : ' hidden') + '>' +
+      '<label>日期</label><input class="input" type="date" id="f_date" value="' + (f.date || today()) + '"></div>' +
+    '<div class="m-actions">' +
+      '<button class="btn ghost" data-action="close">取消</button>' +
+      '<button class="btn" data-action="task-save" data-id="' + f.id + '">保存</button>' +
+    '</div>'
+  );
+}
+
+function saveTask(id){
+  const title = ($('#f_title') || {}).value || '';
+  if(!title.trim()){ toast('请填写作业名称'); return; }
+  const icon   = $('#f_icon').value || '📘';
+  const points = Math.max(1, Math.min(99, Number($('#f_points').value) || 1));
+  const repeat = $('#f_repeat').value;
+  const date   = ($('#f_date') && $('#f_date').value) || today();
+  const days   = $$('#f_days .chip2.sel').map(function(b){ return Number(b.dataset.d); });
+  if(repeat === 'custom' && !days.length){ toast('请至少选择一个星期'); return; }
+  const data = {title:title.trim(), icon:icon, points:points, repeat:repeat, days:days, date:date};
+
+  if(id){
+    const t = S.tasks.find(function(x){ return x.id === id; });
+    if(t) Object.assign(t, data);
+  }else{
+    S.tasks.push(Object.assign({id:uid()}, data));
+  }
+  save(); closeModal(); render();
+  toast('已保存');
+}
+
+/* ---------------- 家长：商品编辑 ---------------- */
+function openShopEditor(id){
+  const it = id ? S.shop.find(function(x){ return x.id === id; }) : null;
+  const f = it || {id:'', type:'reward', name:'', icon:'🎁', value:'', cost:20, enabled:true};
+  const themeKeys = Object.keys(THEMES);
+  openModal(
+    '<h3 class="m-title">' + (it ? '编辑商品' : '添加商品') + '</h3>' +
+    '<div class="field"><label>类型</label>' +
+      '<select class="input" id="sh_type">' +
+        '<option value="reward"' + (f.type==='reward' ? ' selected' : '') + '>现实奖励（生成兑换券）</option>' +
+        '<option value="avatar"' + (f.type==='avatar' ? ' selected' : '') + '>头像</option>' +
+        '<option value="theme"'  + (f.type==='theme'  ? ' selected' : '') + '>界面主题</option>' +
+      '</select>' +
+    '</div>' +
+    '<div class="field"><label>名称</label>' +
+      '<input class="input" id="sh_name" maxlength="16" value="' + esc(f.name) + '" placeholder="例如：看动画片 30 分钟"></div>' +
+    '<div class="field" id="sh_avatar_wrap"' + (f.type==='avatar' ? '' : ' hidden') + '>' +
+      '<label>选择头像</label><div class="icon-grid">' +
+        AVATARS.map(function(a){
+          return '<button class="icon-opt' + (f.value === a.v ? ' sel' : '') + '" data-action="sh-avatar-pick" data-v="' + a.v + '">' + a.v + '</button>';
+        }).join('') +
+      '</div><input type="hidden" id="sh_avatar" value="' + (f.value || AVATARS[0].v) + '">' +
+    '</div>' +
+    '<div class="field" id="sh_theme_wrap"' + (f.type==='theme' ? '' : ' hidden') + '>' +
+      '<label>选择主题</label><select class="input" id="sh_theme">' +
+        themeKeys.map(function(k){
+          return '<option value="' + k + '"' + (f.value === k ? ' selected' : '') + '>' + THEMES[k].name + '</option>';
+        }).join('') +
+      '</select>' +
+    '</div>' +
+    '<div class="field" id="sh_icon_wrap"' + (f.type==='reward' ? '' : ' hidden') + '>' +
+      '<label>图标</label><div class="icon-grid">' +
+        ['🎁','📺','🎮','📚','🍕','🍦','🎡','⚽','🎨','🎬','🍿','🧸','🚲','🏊','🎯','🎪','🍰','🎤','🛝','🎠','🐶','🌈','⭐','🎟️','🍔','🥤','🎲','📱','🧩','🏕️','🎨','🎵'].map(function(em){
+          return '<button class="icon-opt' + (f.icon === em ? ' sel' : '') + '" data-action="sh-icon-pick" data-em="' + em + '">' + em + '</button>';
+        }).join('') +
+      '</div><input type="hidden" id="sh_icon" value="' + f.icon + '">' +
+    '</div>' +
+    '<div class="field"><label>兑换所需积分</label>' +
+      '<input class="input" id="sh_cost" type="number" min="1" max="9999" inputmode="numeric" value="' + f.cost + '"></div>' +
+    '<div class="m-actions">' +
+      '<button class="btn ghost" data-action="close">取消</button>' +
+      '<button class="btn" data-action="shop-save" data-id="' + f.id + '">保存</button>' +
+    '</div>'
+  );
+}
+
+function saveShopItem(id){
+  const type = $('#sh_type').value;
+  let name = ($('#sh_name').value || '').trim();
+  const cost = Math.max(1, Math.min(9999, Number($('#sh_cost').value) || 1));
+  let icon = '🎁', value = '';
+
+  if(type === 'avatar'){
+    value = $('#sh_avatar').value;
+    icon = value;
+    if(!name){
+      const av = AVATARS.find(function(a){ return a.v === value; });
+      name = av ? av.n : '头像';
+    }
+  } else if(type === 'theme'){
+    value = $('#sh_theme').value;
+    icon = THEMES[value] ? THEMES[value].emoji : '🎨';
+    if(!name) name = THEMES[value] ? THEMES[value].name : '主题';
+  } else {
+    icon = $('#sh_icon').value || '🎁';
+    if(!name){ toast('请填写商品名称'); return; }
+  }
+
+  const data = {type:type, name:name, icon:icon, value:value, cost:cost, enabled:true};
+  if(id){
+    const it = S.shop.find(function(x){ return x.id === id; });
+    if(it) Object.assign(it, data);
+  }else{
+    S.shop.push(Object.assign({id:uid()}, data));
+  }
+  save(); closeModal(); renderParent(); render();
+  toast('已保存');
+}
+
+/* =====================================================================
+   家长：积分 / 删除 / 兑换券
+   ===================================================================== */
+function revoke(taskId){
+  const k = today();
+  const r = S.records[k] || {};
+  if(!r[taskId]) return;
+  const t = S.tasks.find(function(x){ return x.id === taskId; });
+  delete r[taskId];
+  addLedger(-(t ? t.points : 0), '撤销打卡「' + (t ? t.title : '') + '」', 'revoke');
+  save(); render(); renderParent();
+  toast('已撤销，积分已扣回');
+}
+
+function adjustPoints(sign){
+  const amtEl = $('#adj_amt'), reasonEl = $('#adj_reason');
+  if(!amtEl) return;
+  const v = Math.abs(Number(amtEl.value) || 0);
+  const reason = (reasonEl.value || '').trim() || (sign > 0 ? '家长奖励' : '家长扣除');
+  if(!v){ toast('请输入积分数量'); return; }
+  if(sign < 0 && getPoints() < v){ toast('积分不足，无法扣除'); return; }
+  addLedger(sign * v, reason, 'manual');
+  render(); renderParent();
+  toast(sign > 0 ? '已加 ' + v + ' 分' : '已扣 ' + v + ' 分');
+}
+
+function useCoupon(id){
+  const c = S.coupons.find(function(x){ return x.id === id; });
+  if(!c) return;
+  c.status = 'used';
+  c.usedAt = Date.now();
+  save(); renderParent(); render();
+  toast('已标记为使用');
+}
+
+/* =====================================================================
+   家长：数据
+   ===================================================================== */
+function exportData(){
+  S.lastExport = Date.now();
+  save();
+  try{
+    const blob = new Blob([JSON.stringify(S, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const d = new Date();
+    a.href = url;
+    a.download = '作业打卡备份-' + d.getFullYear() + pad2(d.getMonth()+1) + pad2(d.getDate()) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 1000);
+    toast('备份文件已导出');
+  }catch(e){
+    toast('导出失败，请用「备份文本」');
+  }
+  renderParent();
+}
+
+function exportText(){
+  const txt = JSON.stringify(S);
+  openModal(
+    '<h3 class="m-title">备份文本</h3>' +
+    '<div class="small muted" style="margin-bottom:10px">长按文本框全选复制，保存到备忘录或发给自己的微信收藏。</div>' +
+    '<textarea class="textarea" id="backup_text" readonly>' + esc(txt) + '</textarea>' +
+    '<div class="m-actions">' +
+      '<button class="btn ghost" data-action="copy-backup">复制</button>' +
+      '<button class="btn" data-action="close">关闭</button>' +
+    '</div>'
+  );
+  S.lastExport = Date.now(); save();
+}
+
+function copyBackup(){
+  const ta = $('#backup_text'); if(!ta) return;
+  ta.select();
+  ta.setSelectionRange(0, 999999);
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(function(){ toast('已复制到剪贴板'); }, function(){ toast('请长按手动复制'); });
+  }else{
+    try{ document.execCommand('copy'); toast('已复制'); }
+    catch(e){ toast('请长按手动复制'); }
+  }
+}
+
+function importFile(file){
+  const reader = new FileReader();
+  reader.onload = function(){
+    try{ applyImport(String(reader.result)); }
+    catch(e){ toast('文件格式不对，导入失败'); }
+  };
+  reader.onerror = function(){ toast('读取文件失败'); };
+  reader.readAsText(file);
+}
+
+function applyImport(text){
+  const o = JSON.parse(text);
+  if(!o || !Array.isArray(o.tasks) || !o.profile) throw new Error('bad');
+  S = migrate(o);
+  save();
+  render();
+  toast('恢复成功');
+}
+
+function resetAll(){
+  askConfirm('确定清空所有数据吗？此操作无法撤销', function(){
+    localStorage.removeItem(KEY);
+    S = defaultState();
+    save();
+    parentOpen = false; parentAuthed = false; pinBuf = '';
+    renderParent(); render();
+    toast('已清空，重新开始');
+  });
+}
+
+/* =====================================================================
+   事件
+   ===================================================================== */
+document.addEventListener('click', function(e){
+  /* 遮罩关闭 */
+  if(e.target && e.target.classList && e.target.classList.contains('modal-mask')){
+    closeModal();
+    return;
+  }
+  const el = e.target.closest ? e.target.closest('[data-action]') : null;
+  if(!el) return;
+  const a = el.dataset.action;
+  const id = el.dataset.id;
+
+  switch(a){
+    case 'tab': go(el.dataset.v); break;
+
+    case 'check': checkIn(id); break;
+    case 'box': openBox(); break;
+    case 'pet-tap': {
+      sound('pop');
+      const st = petStage(S.pet.exp);
+      const msgs = ['今天也要加油哦！','我最喜欢你啦 🥰','打卡我就长大一点点','一起完成今天的任务吧','你真棒！'];
+      toast(st.emoji + ' ' + msgs[Math.floor(Math.random()*msgs.length)]);
+      el.style.transform = 'scale(1.14) rotate(-8deg)';
+      setTimeout(function(){ el.style.transform = ''; }, 220);
+      break;
+    }
+
+    case 'cat': ui.shopCat = el.dataset.k; render(); break;
+    case 'redeem': redeem(id); break;
+    case 'do-redeem': doRedeem(id); break;
+
+    case 'cal-prev': ui.calMonth = shiftMonth(ui.calMonth, -1); render(); break;
+    case 'cal-next': ui.calMonth = shiftMonth(ui.calMonth, 1); render(); break;
+    case 'cal-day': ui.selDay = el.dataset.k; render(); break;
+
+    case 'set-avatar': {
+      if(el.dataset.owned === '1'){
+        S.profile.avatar = el.dataset.v;
+        save(); render(); sound('pop'); toast('换上新头像啦');
+      }else{
+        go('shop'); toast('这个头像还没解锁，去商城看看吧');
+      }
+      break;
+    }
+    case 'set-theme': {
+      if(el.dataset.owned === '1'){
+        S.profile.theme = el.dataset.k;
+        save(); render(); sound('pop'); toast('主题换好啦');
+      }else{
+        go('shop'); ui.shopCat = 'theme'; render(); toast('这个主题还没解锁，去商城看看吧');
+      }
+      break;
+    }
+    case 'sound-toggle': {
+      S.profile.soundOn = !S.profile.soundOn;
+      save(); render();
+      if(S.profile.soundOn) sound('ding');
+      toast(S.profile.soundOn ? '音效已打开' : '音效已关闭');
+      break;
+    }
+
+    /* 家长模式入口/密码 */
+    case 'parent': {
+      parentOpen = true; parentAuthed = false; pinBuf = '';
+      renderParent();
+      break;
+    }
+    case 'parent-close': {
+      parentOpen = false; parentAuthed = false; pinBuf = '';
+      renderParent(); render();
+      break;
+    }
+    case 'pin': {
+      if(pinBuf.length >= 4) break;
+      pinBuf += el.dataset.n;
+      updPin();
+      if(pinBuf.length === 4) setTimeout(pinCheck, 140);
+      break;
+    }
+    case 'pin-del': pinBuf = pinBuf.slice(0, -1); updPin(); break;
+    case 'pin-clear': pinBuf = ''; updPin(); break;
+
+    case 'ptab': parentTab = el.dataset.k; renderParent(); break;
+
+    /* 作业编辑 */
+    case 'task-new': openTaskEditor(null); break;
+    case 'task-edit': openTaskEditor(id); break;
+    case 'task-del': {
+      const t = S.tasks.find(function(x){ return x.id === id; });
+      askConfirm('删除作业「' + (t ? t.title : '') + '」？', function(){
+        S.tasks = S.tasks.filter(function(x){ return x.id !== id; });
+        save(); renderParent(); render();
+        toast('已删除');
+      });
+      break;
+    }
+    case 'task-save': saveTask(id); break;
+    case 'icon-pick': {
+      $('#f_icon').value = el.dataset.em;
+      markOne(el);
+      break;
+    }
+    case 'day-toggle': el.classList.toggle('sel'); break;
+
+    /* 商品编辑 */
+    case 'shop-new': openShopEditor(null); break;
+    case 'shop-edit': openShopEditor(id); break;
+    case 'shop-del': {
+      const it = S.shop.find(function(x){ return x.id === id; });
+      askConfirm('删除商品「' + (it ? it.name : '') + '」？', function(){
+        S.shop = S.shop.filter(function(x){ return x.id !== id; });
+        save(); renderParent(); render();
+        toast('已删除');
+      });
+      break;
+    }
+    case 'shop-save': saveShopItem(id); break;
+    case 'sh-icon-pick': {
+      $('#sh_icon').value = el.dataset.em;
+      markOne(el);
+      break;
+    }
+    case 'sh-avatar-pick': {
+      $('#sh_avatar').value = el.dataset.v;
+      markOne(el);
+      break;
+    }
+
+    /* 积分 / 撤销 / 券 */
+    case 'revoke': askConfirm('撤销这次打卡并扣回积分？', function(){ revoke(id); }); break;
+    case 'adj': adjustPoints(Number(el.dataset.sign)); break;
+    case 'coupon-use': useCoupon(id); break;
+
+    /* 数据 */
+    case 'export': exportData(); break;
+    case 'export-text': exportText(); break;
+    case 'copy-backup': copyBackup(); break;
+    case 'import': {
+      const f = $('#import_file');
+      if(f) f.click();
+      break;
+    }
+    case 'reset': resetAll(); break;
+    case 'save-name': {
+      const v = ($('#child_name').value || '').trim();
+      if(!v){ toast('名字不能为空'); break; }
+      S.profile.name = v.slice(0,12);
+      save(); render(); renderParent();
+      toast('已保存');
+      break;
+    }
+    case 'save-pin': {
+      const oldP = ($('#pin_old').value || '').trim();
+      const newP = ($('#pin_new').value || '').trim();
+      if(oldP !== S.profile.pin){ toast('当前密码不对'); break; }
+      if(!/^\d{4}$/.test(newP)){ toast('新密码需要 4 位数字'); break; }
+      S.profile.pin = newP;
+      save(); renderParent();
+      toast('密码已修改');
+      break;
+    }
+
+    case 'confirm-yes': {
+      const fn = pendingConfirm;
+      pendingConfirm = null;
+      closeModal();
+      if(fn) fn();
+      break;
+    }
+    case 'close': closeModal(); break;
+  }
+});
+
+/* 下拉切换 / 文件导入 */
+document.addEventListener('change', function(e){
+  if(e.target.id === 'f_repeat'){
+    const v = e.target.value;
+    const dw = $('#f_days_wrap'), dt = $('#f_date_wrap');
+    if(dw) dw.hidden = v !== 'custom';
+    if(dt) dt.hidden = v !== 'once';
+  }
+  if(e.target.id === 'sh_type'){
+    const v = e.target.value;
+    const aw = $('#sh_avatar_wrap'), tw = $('#sh_theme_wrap'), iw = $('#sh_icon_wrap');
+    if(aw) aw.hidden = v !== 'avatar';
+    if(tw) tw.hidden = v !== 'theme';
+    if(iw) iw.hidden = v !== 'reward';
+  }
+  if(e.target.id === 'import_file'){
+    const f = e.target.files && e.target.files[0];
+    if(f) importFile(f);
+  }
+});
+
+/* 密码点阵刷新 */
+function updPin(){
+  const d = $('#pin_dots');
+  if(!d) return;
+  d.innerHTML = [0,1,2,3].map(function(i){
+    return '<span class="' + (pinBuf.length > i ? 'on' : '') + '"></span>';
+  }).join('');
+}
+/* 同组图标只高亮一个 */
+function markOne(el){
+  const grid = el.parentElement;
+  if(!grid) return;
+  Array.prototype.forEach.call(grid.children, function(b){
+    b.classList.toggle('sel', b === el);
+  });
+}
+function pinCheck(){
+  if(pinBuf === S.profile.pin){
+    parentAuthed = true;
+    pinBuf = '';
+    renderParent();
+    sound('pop');
+  }else{
+    pinBuf = '';
+    updPin();
+    sound('pop');
+    toast('密码不对，再试一次');
+  }
+}
+
+/* =====================================================================
+   启动
+   ===================================================================== */
+function boot(){
+  S = load();
+  document.body.dataset.theme = S.profile.theme;
+  ui.calMonth = today().slice(0,7);
+  ui.selDay = today();
+  render();
+}
+
+boot();
+</script>
+<script>
+/* 离线支持：只有部署在 http/https 上时才注册；直接用文件打开时自动跳过 */
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
