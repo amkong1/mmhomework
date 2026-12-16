@@ -304,8 +304,10 @@ body[data-theme="princess"]{
 .tab-inner{display:flex;justify-content:space-around;max-width:760px;margin:0 auto}
 .tab{
   border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;
-  padding:6px 14px;border-radius:14px;color:var(--muted);font-size:11px;font-weight:700;cursor:pointer;
+  padding:6px 6px;border-radius:14px;color:var(--muted);font-size:11px;font-weight:700;cursor:pointer;
+  flex:1;min-width:0;
 }
+.tab span{white-space:nowrap}
 .tab i{font-style:normal;font-size:21px;line-height:1.1;transition:transform .18s}
 .tab.on{color:var(--primary)}
 .tab.on i{transform:translateY(-2px) scale(1.12)}
@@ -426,6 +428,60 @@ select.input{background-image:none}
 .tip-strip{
   margin:14px 4px 0;font-size:12px;color:var(--muted);text-align:center;
 }
+/* ============ 兔兔小屋 ============ */
+.room-card{
+  background:linear-gradient(160deg,#fdf4e3,#f4e3c8);border-radius:26px;padding:7px;
+  box-shadow:0 10px 26px rgba(70,50,110,.14);margin-bottom:12px;
+}
+.room-svg{width:100%;display:block;border-radius:20px;overflow:hidden}
+.room-svg text{font-family:"Arial Rounded MT Bold","PingFang SC","Microsoft YaHei",sans-serif;font-weight:900}
+.room-svg .hit{cursor:pointer;transition:transform .12s;transform-box:fill-box;transform-origin:center}
+.room-svg .hit:active{transform:scale(.94)}
+.room-svg .bar-fill{transition:width .4s}
+.room-svg #pet{transform-origin:560px 1330px;transform-box:view-box}
+.room-svg #pet.hop{animation:hop .5s}
+@keyframes roomhop{0%,100%{transform:translateY(0)}40%{transform:translateY(-38px) scale(1.02,.98)}70%{transform:translateY(0) scale(1.04,.96)}}
+.room-svg #pet.hop{animation-name:roomhop}
+.room-svg #earL,.room-svg #earR{transform-box:fill-box;transform-origin:50% 100%;animation:ear 4s infinite}
+.room-svg #earR{animation-delay:.3s}
+@keyframes ear{0%,88%,100%{transform:rotate(0)}93%{transform:rotate(-8deg)}}
+.room-svg #heart{transform-box:fill-box;transform-origin:center;animation:beat 1.6s infinite}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.room-svg .twk{animation:twk 1.8s infinite alternate}
+@keyframes twk{to{opacity:.3}}
+.room-svg .fire{transform-box:fill-box;transform-origin:50% 100%;animation:fire .45s infinite alternate}
+@keyframes fire{to{transform:scale(.9,1.12)}}
+.room-svg #flakes{pointer-events:none;animation:fall2 30s linear infinite}
+@keyframes fall2{from{transform:translateY(-2000px)}to{transform:translateY(0)}}
+.room-svg .wave{animation:wave 3s ease-in-out infinite alternate}
+@keyframes wave{to{transform:translateX(-30px)}}
+.room-svg .hide{display:none}
+.room-svg .float{animation:up 2.4s forwards;pointer-events:none}
+@keyframes up{0%,22%{transform:translateY(0);opacity:1}100%{transform:translateY(-150px);opacity:0}}
+.pr-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 8px 10px}
+.pr-title{font-weight:800;font-size:17px}
+.pr-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.pr-pts{background:var(--card);border-radius:999px;padding:8px 14px;font-weight:800;font-size:15px;box-shadow:0 4px 12px rgba(0,0,0,.08);white-space:nowrap}
+.pr-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.pr-actions .btn{width:100%;padding:12px 6px;font-size:15px;border-radius:18px;line-height:1.25}
+.pr-actions .btn.free{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.pr-actions em{font-style:normal;font-size:11px;font-weight:800;display:block;margin-top:2px;opacity:.9}
+.pr-note{font-size:12px;color:var(--muted);text-align:center;margin-top:10px;line-height:1.8}
+.panel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.pcard{
+  border:0;background:var(--soft);border-radius:16px;padding:10px 8px;text-align:center;cursor:pointer;
+  display:flex;flex-direction:column;gap:4px;align-items:center;color:var(--ink);font-family:inherit;
+}
+.pcard:active{transform:scale(.97)}
+.pcard.sel{box-shadow:0 0 0 3px var(--primary) inset}
+.pcard svg{width:100%;height:72px;border-radius:10px;display:block}
+.pcard b{font-size:13px;line-height:1.2}
+.pcard span{font-size:11px;color:var(--muted)}
+.pcard .tag{font-size:10px;font-weight:800;color:#fff;background:var(--primary);border-radius:999px;padding:1px 9px}
+.pcard .tag.own{background:var(--good)}
+.pcard .tag.use{background:var(--accent-2);color:#5a3a00}
+.pcard .tag.no{background:var(--muted)}
+
 @media(prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;transition-duration:.01ms !important}
 }
@@ -472,13 +528,42 @@ const ICONS = ['📖','✏️','🔢','🔤','🎹','🎻','🎨','🏃','🧹',
                '🧼','👕','🌱','🏊','⚽','🎯','🖍️','📷'];
 
 const PET_STAGES = [
-  {need:0,    emoji:'🥚', name:'蛋宝宝'},
-  {need:40,   emoji:'🐣', name:'小破壳'},
-  {need:120,  emoji:'🐥', name:'小黄鸡'},
-  {need:260,  emoji:'🐤', name:'小可爱'},
-  {need:480,  emoji:'🦜', name:'彩虹鸟'},
-  {need:800,  emoji:'🦄', name:'独角兽'},
-  {need:1300, emoji:'🐉', name:'小神龙'}
+  {need:0,    emoji:'🐰', name:'兔宝宝'},
+  {need:40,   emoji:'🐇', name:'小兔子'},
+  {need:120,  emoji:'🐰', name:'长耳兔'},
+  {need:260,  emoji:'🐇', name:'蹦蹦兔'},
+  {need:480,  emoji:'🐰', name:'采蘑菇兔'},
+  {need:800,  emoji:'🐇', name:'星光兔'},
+  {need:1300, emoji:'👑', name:'兔兔王'}
+];
+
+/* ---------------- 兔兔小屋：房屋与装饰 ---------------- */
+const PET_HOUSES = [
+  {id:'warm',   name:'暖阳小屋', price:0,   card:{sky:'#fbe9c8',ground:'#f0c98f',wall:'#fbeeda',roof:'#e8b67d',door:'#c98a50',line:'#d9ab77'}},
+  {id:'forest', name:'森林木屋', price:120, card:{sky:'#8fbf6a',ground:'#4f7d3c',wall:'#9a6238',roof:'#4f7d3c',door:'#5f3a20',line:'#5f3a20'}},
+  {id:'snow',   name:'冰雪城堡', price:200, card:{sky:'#dcefff',ground:'#f4f8fc',wall:'#e6f4ff',roof:'#8fc0e8',door:'#7fb4e4',line:'#9fc6e4'}},
+  {id:'sea',    name:'海边别墅', price:300, card:{sky:'#bfe6f8',ground:'#f3dfae',wall:'#fdf8ef',roof:'#6fb0dc',door:'#8ec6ea',line:'#a8cfe4'}}
+];
+
+const PET_DECOR = [
+  {id:'chair',   name:'小木椅', price:20, scale:1.6, w:40,  h:52, pos:[650,1130],
+   art:()=>`<g filter="url(#sh)"><rect x="0" y="0" width="40" height="28" rx="7" fill="#e8b67d" stroke="#c98a50" stroke-width="2"/><rect x="6" y="5" width="28" height="16" rx="4" fill="#f4e0c8"/><rect x="0" y="26" width="40" height="12" rx="5" fill="#d79a5e"/><rect x="4" y="36" width="7" height="16" rx="3" fill="#c98a50"/><rect x="29" y="36" width="7" height="16" rx="3" fill="#c98a50"/></g>`},
+  {id:'bed',     name:'小床',   price:40, scale:1.4, w:80,  h:44, pos:[730,1120],
+   art:()=>`<g filter="url(#sh)"><ellipse cx="40" cy="36" rx="36" ry="10" fill="#c98a50" opacity=".5"/><ellipse cx="40" cy="26" rx="38" ry="19" fill="#e8b67d" stroke="#c98a50" stroke-width="3"/><ellipse cx="40" cy="24" rx="30" ry="13" fill="#fbe9d2"/><ellipse cx="40" cy="22" rx="19" ry="8" fill="#f5a8c0"/></g>`},
+  {id:'painting',name:'壁画',   price:30, scale:1.4, w:70,  h:60, pos:[545,742],
+   art:()=>`<g filter="url(#sh)"><rect x="0" y="0" width="70" height="60" rx="6" fill="#e8c47d" stroke="#b9763f" stroke-width="4"/><rect x="8" y="8" width="54" height="44" fill="#a8d5c8"/><circle cx="24" cy="22" r="7" fill="#ffe680"/><path d="M8 52 q14 -16 28 0Z" fill="#6fa85a"/><path d="M32 52 q12 -14 26 0Z" fill="#7fb35a"/></g>`},
+  {id:'pot',     name:'花盆',   price:25, scale:1.6, w:40,  h:50, pos:[300,1235],
+   art:()=>`<g filter="url(#sh)"><path d="M0 30 h40 l-7 22 h-26Z" fill="#d79a64"/><rect x="-3" y="26" width="46" height="8" rx="4" fill="#e5ad7e"/><g fill="#7fb35a" stroke="#5f9442" stroke-width="2"><path d="M12 30 q-14 -22 0 -32 q13 10 0 32Z"/><path d="M20 30 q0 -32 11 -36 q6 14 -11 36Z"/><path d="M28 30 q13 -22 0 -31 q-11 10 0 31Z"/></g></g>`},
+  {id:'cushion', name:'靠垫',   price:15, scale:1.5, w:48,  h:34, pos:[212,1098],
+   art:()=>`<g filter="url(#sh)"><ellipse cx="24" cy="18" rx="24" ry="16" fill="#f5a8c0" stroke="#e08aa6" stroke-width="2"/><ellipse cx="24" cy="15" rx="16" ry="9" fill="#fcc8d8"/></g>`},
+  {id:'rug',     name:'小地毯', price:30, scale:1.7, w:100, h:40, pos:[690,1290],
+   art:()=>`<g><ellipse cx="50" cy="20" rx="50" ry="20" fill="#efc39a" stroke="#d79a5e" stroke-width="4"/><ellipse cx="50" cy="20" rx="34" ry="12" fill="none" stroke="#fbeedb" stroke-width="5"/></g>`},
+  {id:'flower1', name:'向日葵', price:15, scale:1.6, w:30,  h:64, pos:[330,1465],
+   art:()=>`<g filter="url(#sh)"><rect x="13" y="18" width="6" height="44" fill="#5f9442"/><path d="M13 40 q-14 -6 -14 4 q12 4 14 -4Z" fill="#7fb35a"/><path d="M19 46 q14 -6 14 4 q-12 4 -14 -4Z" fill="#7fb35a"/><g fill="#ffe680" stroke="#f2a91c" stroke-width="2"><circle cx="16" cy="12" r="13"/><circle cx="16" cy="12" r="8" fill="#b9763f" stroke="none"/></g></g>`},
+  {id:'flower2', name:'郁金香', price:15, scale:1.6, w:30,  h:54, pos:[1045,1470],
+   art:()=>`<g filter="url(#sh)"><rect x="13" y="20" width="5" height="34" fill="#5f9442"/><path d="M13 36 q-12 -6 -12 3 q10 4 12 -3Z" fill="#7fb35a"/><path d="M15 20 q-10 -14 0 -18 q12 6 12 18Z" fill="#f47b84"/><path d="M15 20 q-8 -12 -2 -18 q6 4 2 18Z" fill="#f5a8c0"/><path d="M15 20 q8 -12 2 -18 q-6 4 -2 18Z" fill="#f5a8c0"/></g>`},
+  {id:'lamp',    name:'小台灯', price:35, scale:1.6, w:42,  h:46, pos:[480,1085],
+   art:()=>`<g filter="url(#sh)"><ellipse cx="21" cy="42" rx="16" ry="5" fill="#d79a64"/><rect x="19" y="18" width="5" height="24" fill="#b9763f"/><path d="M8 20 q13 -14 26 0Z" fill="#f6cf88" stroke="#e0b16a" stroke-width="2"/><circle cx="21" cy="16" r="9" fill="#fff3c4" opacity=".75"/></g>`}
 ];
 
 const WEEK = ['周日','周一','周二','周三','周四','周五','周六'];
@@ -543,7 +628,7 @@ function defaultState(){
       ownedThemes: ['candy'],
       createdAt: Date.now()
     },
-    pet: { exp: 0 },
+    pet: { exp: 0, hunger: 70, mood: 70, clean: 70, house: 'warm', houses: ['warm'], decor: [], lastTick: '' },
     tasks: [
       {id:uid(), title:'读故事 15 分钟', icon:'📖', points:5, repeat:'daily',   days:[], date:''},
       {id:uid(), title:'口算练习',       icon:'✏️', points:5, repeat:'weekday', days:[], date:''},
@@ -581,6 +666,13 @@ function migrate(o){
   const s = Object.assign({}, d, o || {});
   s.profile = Object.assign({}, d.profile, (o && o.profile) || {});
   s.pet     = Object.assign({}, d.pet, (o && o.pet) || {});
+  if(!Array.isArray(s.pet.houses) || !s.pet.houses.length) s.pet.houses = ['warm'];
+  if(!Array.isArray(s.pet.decor)) s.pet.decor = [];
+  ['hunger','mood','clean'].forEach(function(k){
+    if(typeof s.pet[k] !== 'number' || isNaN(s.pet[k])) s.pet[k] = 70;
+  });
+  if(!s.pet.house) s.pet.house = 'warm';
+  if(!s.pet.lastTick) s.pet.lastTick = today();
   s.records = (o && o.records) || {};
   s.days    = (o && o.days) || {};
   s.flags   = (o && o.flags) || {};
@@ -775,6 +867,540 @@ function askConfirm(msg, fn){
   );
 }
 
+/* ---------------- 兔兔小屋场景图形 ---------------- */
+const PET_ROOM_SVG = `<svg class="room-svg" viewBox="0 200 1124 1380" xmlns="http://www.w3.org/2000/svg"><defs>
+  <pattern id="stripe" width="56" height="10" patternUnits="userSpaceOnUse"><rect width="56" height="10" fill="#ece5c9"/><rect width="28" height="10" fill="#e6e0c0"/></pattern>
+  <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop id="w0" offset="0" stop-color="#f6d6a8"/><stop id="w1" offset="1" stop-color="#e3b07a"/></linearGradient>
+  <linearGradient id="woodS" x1="0" y1="0" x2="0" y2="1"><stop id="s0" offset="0" stop-color="#e9bb85"/><stop id="s1" offset="1" stop-color="#d79d63"/></linearGradient>
+  <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3d9a2"/><stop offset="1" stop-color="#94bd72"/></linearGradient>
+  <radialGradient id="fur" cx=".45" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".75" stop-color="#f8f4ef"/><stop offset="1" stop-color="#e9e0d6"/></radialGradient>
+  <radialGradient id="gold" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#f2a91c"/></radialGradient>
+  <linearGradient id="orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffbe62"/><stop offset="1" stop-color="#f0862a"/></linearGradient>
+  <radialGradient id="cYellow" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#ffe88f"/><stop offset="1" stop-color="#f3b32f"/></radialGradient>
+  <radialGradient id="cBlue" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#a8e0ff"/><stop offset="1" stop-color="#3d9be6"/></radialGradient>
+  <radialGradient id="cPeach" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#ffc39c"/><stop offset="1" stop-color="#ef8452"/></radialGradient>
+  <radialGradient id="cOrange" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#ffcb8a"/><stop offset="1" stop-color="#f1953c"/></radialGradient>
+  <radialGradient id="glowG"><stop offset="0" stop-color="#fff3c4" stop-opacity=".9"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
+  <filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#8a6236" flood-opacity=".25"/></filter>
+  <filter id="fuzz" x="-15%" y="-15%" width="130%" height="135%"><feGaussianBlur in="SourceGraphic" stdDeviation="1.4"/><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#b48a5a" flood-opacity=".25"/></filter>
+  <!-- 森林 -->
+  <linearGradient id="fBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d6b3a"/><stop offset=".5" stop-color="#6f9a55"/><stop offset="1" stop-color="#4f7d3c"/></linearGradient>
+  <linearGradient id="fWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b47645"/><stop offset="1" stop-color="#7f4a26"/></linearGradient>
+  <linearGradient id="fWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6238"/><stop offset="1" stop-color="#7a4a28"/></linearGradient>
+  <linearGradient id="moss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6faa4e"/><stop offset="1" stop-color="#3f7a32"/></linearGradient>
+  <pattern id="logs" width="40" height="1124" patternUnits="userSpaceOnUse"><rect width="40" height="1124" fill="#8f5a32"/><rect width="4" height="1124" fill="#6e4122"/><rect x="14" width="2" height="1124" fill="#a06a3e" opacity=".6"/></pattern>
+  <radialGradient id="fireG" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#fff3a0"/><stop offset=".5" stop-color="#ffb030"/><stop offset="1" stop-color="#e5541c"/></radialGradient>
+  <radialGradient id="warmGlow"><stop offset="0" stop-color="#ffd77a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd77a" stop-opacity="0"/></radialGradient>
+  <!-- 冰雪 -->
+  <linearGradient id="iBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d4f5"/><stop offset="1" stop-color="#dcefff"/></linearGradient>
+  <linearGradient id="ice" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4f3ff"/><stop offset=".5" stop-color="#b8dcf7"/><stop offset="1" stop-color="#93c4ee"/></linearGradient>
+  <linearGradient id="iceD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6d0f2"/><stop offset="1" stop-color="#7fb4e4"/></linearGradient>
+  <radialGradient id="iceGlow"><stop offset="0" stop-color="#e6fbff" stop-opacity=".95"/><stop offset="1" stop-color="#bfefff" stop-opacity="0"/></radialGradient>
+  <!-- 海边 -->
+  <linearGradient id="sBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fcdf2"/><stop offset="1" stop-color="#dff2fb"/></linearGradient>
+  <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f9fd0"/><stop offset="1" stop-color="#7fd6e6"/></linearGradient>
+  <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e2b8"/><stop offset="1" stop-color="#ecd09a"/></linearGradient>
+  <pattern id="siding" width="10" height="26" patternUnits="userSpaceOnUse"><rect width="10" height="26" fill="#b9dcef"/><rect y="22" width="10" height="4" fill="#9cc7e0"/></pattern>
+  <pattern id="tiles" width="30" height="20" patternUnits="userSpaceOnUse"><rect width="30" height="20" fill="#8ec0e8"/><path d="M0 18 q15 -8 30 0" fill="none" stroke="#6ea6d6" stroke-width="3"/></pattern>
+  <linearGradient id="cane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ddb47a"/><stop offset="1" stop-color="#b98a50"/></linearGradient>
+</defs>
+<g id="sc-warm">
+<!-- 背景 -->
+<rect width="1124" height="2000" fill="url(#stripe)"/>
+<path id="hill" d="M0 520 Q200 300 560 230 Q900 290 1124 470 V1500 H0Z" fill="#cfe0bb"/>
+<rect y="1440" width="1124" height="560" fill="url(#grass)"/>
+<g fill="#ddd6c6" stroke="#cfc6b3" stroke-width="3">
+  <ellipse cx="300" cy="1560" rx="70" ry="22"/><ellipse cx="460" cy="1590" rx="80" ry="24"/><ellipse cx="640" cy="1580" rx="75" ry="22"/><ellipse cx="820" cy="1560" rx="60" ry="20"/><ellipse cx="170" cy="1600" rx="60" ry="20"/>
+</g>
+<ellipse cx="960" cy="1540" rx="190" ry="50" fill="#9cc77a"/>
+<!-- 房屋墙体 -->
+<polygon id="wallOut" points="70,720 565,300 1124,640 1124,1240 70,1240" fill="#f7ead4"/>
+<polygon id="wallIn" points="300,620 575,465 950,660 950,1150 300,1150" fill="#f3dcb8"/>
+<rect x="330" y="640" width="600" height="20" fill="#e8c495"/>
+<!-- 屋顶 -->
+<path d="M20 720 L565 285 L1124 610 L1124 670 L565 345 L50 760Z" fill="url(#wood)" filter="url(#sh)"/>
+<path d="M270 640 L575 455 L975 670 L960 705 L575 495 L285 670Z" fill="url(#wood)" filter="url(#sh)"/>
+<rect x="808" y="290" width="130" height="60" rx="14" fill="url(#wood)"/>
+<rect x="828" y="350" width="90" height="90" fill="#f1e3c8"/>
+<!-- 柱子 -->
+<rect x="80" y="740" width="56" height="470" fill="url(#woodS)"/>
+<rect x="895" y="680" width="50" height="420" fill="url(#woodS)"/>
+<rect x="330" y="650" width="40" height="480" fill="#eac393"/>
+<!-- 左窗 -->
+<rect x="140" y="730" width="180" height="200" rx="10" fill="url(#wood)"/>
+<rect x="160" y="770" width="140" height="130" fill="#d9ecef"/>
+<path d="M160 770 h40 q-10 70 10 130 h-50Z M300 770 h-40 q10 70 -10 130 h50Z" fill="#c7dcae"/>
+<path d="M230 770 v130 M160 835 h140" stroke="#e7bf8c" stroke-width="8"/>
+<!-- 门 -->
+<path d="M645 1120 V760 a118 118 0 0 1 236 0 V1120Z" fill="url(#wood)" filter="url(#sh)"/>
+<path d="M670 1120 V770 a93 93 0 0 1 186 0 V1120Z" fill="#e7b47d"/>
+<path d="M700 860 V770 a63 63 0 0 1 126 0 V860Z" fill="#fbecc4"/>
+<path d="M763 710 V860 M700 800 H826" stroke="#e1aa70" stroke-width="10"/>
+<circle cx="820" cy="925" r="18" fill="#e0a45f"/>
+<!-- 右窗 -->
+<path d="M975 990 V820 a65 75 0 0 1 135 0 V990Z" fill="url(#wood)"/>
+<path d="M995 970 V830 a48 58 0 0 1 95 0 V970Z" fill="#d7ebf0"/>
+<path d="M1042 770 V970 M995 880 H1090" stroke="#e7bf8c" stroke-width="7"/>
+<rect x="965" y="965" width="150" height="22" rx="8" fill="#e8b67d"/>
+<!-- 架子 + 灯 -->
+<rect x="400" y="728" width="145" height="20" rx="8" fill="#e7b57b"/>
+<rect x="425" y="685" width="30" height="45" rx="8" fill="#b9cc8a"/><rect x="470" y="700" width="30" height="30" rx="5" fill="#a9cfb0"/><rect x="503" y="695" width="28" height="35" rx="5" fill="#f2a377"/>
+<line x1="575" y1="530" x2="575" y2="600" stroke="#c49563" stroke-width="3"/>
+<circle id="lampGlow" cx="575" cy="640" r="90" fill="url(#glowG)"/>
+<path d="M545 640 q30 -50 60 0Z" fill="#f6cf88"/><ellipse cx="575" cy="642" rx="32" ry="9" fill="#fff4c9"/>
+<!-- 木地台 -->
+<path d="M0 1230 H1124 V1440 Q980 1540 560 1555 Q160 1545 0 1460Z" fill="#e6bb85"/>
+<path d="M0 1200 H1124 V1400 Q980 1490 560 1500 Q160 1490 0 1420Z" fill="url(#wood)"/>
+<g stroke="#dcae78" stroke-width="4" fill="none">
+  <path d="M0 1300 Q560 1360 1124 1300"/><path d="M0 1360 Q560 1430 1124 1360"/>
+  <path d="M200 1200 v90 M480 1210 v100 M760 1210 v95 M1000 1200 v90 M120 1300 v70 M380 1320 v90 M660 1330 v90 M900 1320 v80 M240 1380 v90 M540 1420 v80 M820 1410 v70"/>
+</g>
+<!-- 床台 + 床 -->
+<path d="M120 1150 H470 V1240 H120Z" fill="#e3ad73"/>
+<rect x="120" y="1130" width="350" height="40" rx="10" fill="url(#wood)"/>
+<path d="M140 1000 q0 -60 60 -60 h120 q60 0 60 60 V1150 H140Z" fill="url(#wood)" filter="url(#sh)"/>
+<rect x="150" y="1080" width="300" height="80" rx="16" fill="#e5b178"/>
+<path d="M165 1040 q60 -20 140 -10 q120 0 135 40 v50 H165Z" fill="#fbf8ec" filter="url(#sh)"/>
+<path d="M240 1010 q60 -15 170 0 q40 30 30 80 q-90 15 -200 -10Z" fill="#f2efdc"/>
+<path d="M192 985 q50 -25 110 -10 q15 20 -5 40 q-50 10 -100 -5 q-15 -12 -5 -25Z" fill="#fffdf6" stroke="#ece4cf" stroke-width="3"/>
+<!-- 地毯 -->
+<ellipse cx="575" cy="1325" rx="350" ry="95" fill="#f4dfc0" stroke="#efd3a9" stroke-width="6"/>
+<ellipse cx="575" cy="1325" rx="275" ry="72" fill="none" stroke="#f0c690" stroke-width="22"/>
+<ellipse cx="575" cy="1325" rx="190" ry="48" fill="none" stroke="#f0c690" stroke-width="18"/>
+<ellipse cx="575" cy="1325" rx="110" ry="26" fill="#f7e8cf"/>
+<!-- 浴缸 -->
+<g class="hit tub" filter="url(#sh)">
+  <path d="M1030 1100 V1020 q0 -30 30 -30 q30 0 30 30 v60" fill="none" stroke="#d9c49a" stroke-width="14" stroke-linecap="round"/>
+  <path d="M1000 1040 h50 M1040 1100 v40" stroke="#d9c49a" stroke-width="12" stroke-linecap="round"/>
+  <path d="M850 1120 q0 -40 50 -40 h224 v170 q-40 30 -120 30 h-60 q-90 0 -94 -70Z" fill="#ffffff"/>
+  <path d="M875 1125 q0 -20 30 -20 h219 v65 h-219 q-30 0 -30 -45Z" fill="#9fd8e6"/>
+  <path d="M1030 1110 q6 30 2 60" stroke="#c9f0fa" stroke-width="10" fill="none"/>
+  <ellipse cx="960" cy="1135" rx="18" ry="10" fill="#f08a4b"/><circle cx="960" cy="1118" r="9" fill="#7ac28f"/>
+  <path d="M880 1270 q10 20 30 10 M1010 1270 q-10 50 30 60 q30 -5 20 -55" fill="#eab77c"/>
+</g>
+<!-- 食盆 -->
+<g class="hit bowls" filter="url(#sh)">
+  <path d="M62 1290 q0 -40 75 -40 q75 0 75 40 l-10 35 q-65 22 -130 0Z" fill="#cfe5d0"/>
+  <ellipse cx="137" cy="1270" rx="70" ry="22" fill="#f4f1e4"/>
+  <path d="M95 1265 l40 -22 l20 8 l-40 22Z M120 1270 l45 -20 l15 10 l-45 20Z" fill="#d8743c"/>
+  <path d="M155 1345 q0 -36 70 -36 q70 0 70 36 l-8 35 q-62 22 -124 0Z" fill="#f7df8f"/>
+  <ellipse cx="225" cy="1328" rx="62" ry="20" fill="#f5e7b8"/>
+  <g fill="#b46e33"><circle cx="195" cy="1325" r="8"/><circle cx="215" cy="1318" r="8"/><circle cx="235" cy="1326" r="8"/><circle cx="255" cy="1320" r="8"/><circle cx="225" cy="1334" r="7"/></g>
+</g>
+<!-- 盆栽 -->
+<g filter="url(#sh)">
+  <g fill="#7fb35a" stroke="#5f9442" stroke-width="3">
+    <path d="M60 1200 q-80 -120 -40 -230 q60 90 40 230Z"/><path d="M65 1200 q10 -150 80 -190 q20 110 -80 190Z"/>
+    <path d="M55 1200 q-60 -40 -60 -110 q60 20 60 110Z"/><path d="M70 1205 q60 -60 130 -60 q-30 70 -130 60Z"/>
+  </g>
+  <path d="M0 1200 h120 l-12 100 q-48 15 -108 0Z" fill="#d79a6a"/>
+  <rect x="-5" y="1192" width="132" height="22" rx="10" fill="#e5ad7e"/>
+</g>
+<!-- 皮球 -->
+<g id="ball" class="hit" filter="url(#sh)">
+  <circle cx="968" cy="1462" r="56" fill="#f9f6ee"/>
+  <path d="M920 1430 q30 -30 80 -20 q-40 40 -40 108 q-50 -20 -40 -88Z" fill="#8cc878"/>
+  <path d="M1000 1410 q30 20 22 72 q-30 -20 -62 -30 q10 -30 40 -42Z" fill="#f08aa0"/>
+  <path d="M960 1518 q-6 -40 10 -70 q30 10 50 40 q-20 30 -60 30Z" fill="#f6c95a"/>
+</g>
+<!-- 前景草丛 -->
+<g fill="#93c06e">
+  <path d="M0 1560 q60 -90 140 -40 q40 -60 100 0 q30 60 20 120 H0Z"/>
+  <path d="M1124 1500 q-60 -40 -110 20 q-50 -30 -90 30 q-10 60 0 110 h200Z"/>
+</g>
+<g fill="#7aac57"><path d="M30 1640 q20 -80 60 -110 q0 70 -30 120Z"/><path d="M1080 1620 q-10 -90 -50 -120 q-10 70 20 130Z"/></g>
+</g>
+<!-- 森林木屋场景 -->
+<g id="sc-forest" class="hide">
+  <rect width="1124" height="2000" fill="url(#fBg)"/>
+  <g opacity=".16" fill="#fdf7c8"><polygon points="150,0 300,0 520,900 340,900"/><polygon points="760,0 880,0 1060,760 900,760"/></g>
+  <g opacity=".5" fill="#2c5533"><ellipse cx="120" cy="560" rx="230" ry="340"/><ellipse cx="1000" cy="500" rx="250" ry="360"/><ellipse cx="560" cy="250" rx="380" ry="240"/></g>
+  <g fill="#3f6b3a" opacity=".65"><ellipse cx="40" cy="820" rx="170" ry="260"/><ellipse cx="1090" cy="860" rx="160" ry="280"/></g>
+  <g fill="#4a3524"><path d="M10 0 h64 q6 400 -12 860 h-40 q-14 -460 -12 -860Z"/><path d="M1036 0 h62 q20 420 8 840 h-48 q-24 -440 -22 -840Z"/></g>
+  <rect y="1430" width="1124" height="570" fill="#6f9a4f"/>
+  <g fill="#5b8642"><ellipse cx="240" cy="1520" rx="200" ry="46"/><ellipse cx="760" cy="1560" rx="240" ry="52"/><ellipse cx="1060" cy="1500" rx="140" ry="40"/></g>
+  <g fill="#8fa87a"><ellipse cx="330" cy="1560" rx="64" ry="18"/><ellipse cx="520" cy="1590" rx="70" ry="20"/><ellipse cx="700" cy="1575" rx="62" ry="17"/></g>
+  <!-- 墙体 -->
+  <polygon points="70,720 565,300 1124,640 1124,1240 70,1240" fill="#8a5530"/>
+  <polygon points="300,620 575,465 950,660 950,1150 300,1150" fill="#9a6238"/>
+  <g stroke="#7a4a28" stroke-width="3" opacity=".65"><path d="M310 700 H940 M310 770 H940 M310 840 H940 M310 910 H940 M310 980 H940 M310 1050 H940 M310 1120 H940"/></g>
+  <g stroke="#a8703f" stroke-width="9" stroke-linecap="round"><path d="M300 620 V1150 M950 660 V1150 M300 880 H950"/></g>
+  <!-- 屋顶 -->
+  <path d="M10 730 L565 285 L1130 610 L1130 672 L565 345 L40 768Z" fill="#4f7d3c"/>
+  <path d="M16 726 L565 290 L1126 612 L1126 644 L565 318 L30 754Z" fill="#6faa4e"/>
+  <path d="M262 646 L575 450 L982 670 L970 708 L575 492 L278 676Z" fill="#4f7d3c"/>
+  <path d="M268 642 L575 454 L976 670 L972 692 L575 476 L276 662Z" fill="#7cae4e"/>
+  <rect x="800" y="270" width="140" height="92" rx="10" fill="#8c8478"/>
+  <g fill="#6f675c"><rect x="800" y="302" width="140" height="8"/><rect x="800" y="334" width="140" height="8"/></g>
+  <rect x="790" y="252" width="160" height="26" rx="10" fill="#9a9285"/>
+  <ellipse cx="870" cy="254" rx="84" ry="16" fill="#7cae4e"/>
+  <!-- 柱子 + 藤蔓 -->
+  <rect x="80" y="740" width="58" height="470" fill="#7a4a28"/>
+  <rect x="893" y="680" width="54" height="420" fill="#7a4a28"/>
+  <rect x="330" y="650" width="40" height="500" fill="#8a5530"/>
+  <g fill="#4f8a3a">
+    <path d="M84 760 q-18 120 4 240 q16 110 -6 220 q-18 -110 -6 -220 q-18 -120 -8 -240Z"/>
+    <path d="M104 840 q30 50 16 130 q-26 -60 -16 -130Z"/>
+    <path d="M134 900 q30 40 18 110 q-28 -50 -18 -110Z"/>
+    <path d="M920 700 q26 90 10 190 q-26 -100 -10 -190Z"/>
+    <path d="M940 800 q-26 60 -12 140 q26 -70 12 -140Z"/>
+  </g>
+  <!-- 串灯 -->
+  <g fill="#ffe9a8" class="twk"><circle cx="330" cy="610" r="7"/><circle cx="396" cy="586" r="6"/><circle cx="575" cy="500" r="7"/><circle cx="760" cy="588" r="6"/><circle cx="930" cy="640" r="7"/><circle cx="120" cy="744" r="6"/><circle cx="210" cy="700" r="6"/><circle cx="1010" cy="618" r="6"/></g>
+  <path d="M300 622 Q430 545 575 470 M575 470 Q720 545 860 610" stroke="#6b5a34" stroke-width="2" fill="none"/>
+  <!-- 左窗 -->
+  <rect x="140" y="730" width="180" height="200" rx="10" fill="#7a4a28"/>
+  <rect x="160" y="770" width="140" height="130" fill="#ffd98a"/>
+  <path d="M160 770 h40 q-10 60 10 130 h-50Z M300 770 h-40 q10 60 -10 130 h50Z" fill="#4f8a3a"/>
+  <path d="M230 770 v130 M160 835 h140" stroke="#5f3a20" stroke-width="8"/>
+  <!-- 门 + 壁炉 -->
+  <path d="M645 1120 V760 a118 118 0 0 1 236 0 V1120Z" fill="#5f3a20"/>
+  <path d="M658 1120 V772 a105 105 0 0 1 210 0 V1120Z" fill="#8a5530"/>
+  <path d="M690 880 V776 a73 73 0 0 1 146 0 V880Z" fill="#ffd98a"/>
+  <path d="M763 712 V880 M690 812 H836" stroke="#5f3a20" stroke-width="10"/>
+  <circle cx="828" cy="955" r="15" fill="#e8c07a"/>
+  <path d="M700 1080 V1000 a60 60 0 0 1 120 0 V1080Z" fill="#7a7166"/>
+  <path d="M714 1080 V1002 a46 46 0 0 1 92 0 V1080Z" fill="#2c1c12"/>
+  <circle cx="760" cy="1036" r="48" fill="url(#warmGlow)"/>
+  <path class="fire" d="M736 1072 q0 -38 24 -52 q24 14 24 52Z" fill="url(#fireG)"/>
+  <!-- 右窗 -->
+  <path d="M975 990 V820 a65 75 0 0 1 135 0 V990Z" fill="#7a4a28"/>
+  <path d="M993 970 V832 a47 57 0 0 1 95 0 V970Z" fill="#ffd98a"/>
+  <path d="M1042 772 V970 M993 882 H1088" stroke="#5f3a20" stroke-width="7"/>
+  <rect x="963" y="965" width="154" height="22" rx="8" fill="#5f3a20"/>
+  <!-- 架子 + 吊灯 -->
+  <rect x="400" y="728" width="145" height="20" rx="8" fill="#5f3a20"/>
+  <rect x="425" y="685" width="30" height="45" rx="8" fill="#b9cc8a"/><rect x="470" y="700" width="30" height="30" rx="5" fill="#a9cfb0"/><rect x="503" y="695" width="28" height="35" rx="5" fill="#f2a377"/>
+  <line x1="575" y1="530" x2="575" y2="600" stroke="#5f3a20" stroke-width="3"/>
+  <circle class="glowAnim" cx="575" cy="640" r="95" fill="url(#warmGlow)"/>
+  <path d="M545 640 q30 -50 60 0Z" fill="#f6cf88"/><ellipse cx="575" cy="642" rx="32" ry="9" fill="#fff4c9"/>
+  <!-- 地台 + 地毯 -->
+  <path d="M0 1230 H1124 V1440 Q980 1540 560 1555 Q160 1545 0 1460Z" fill="#6d4630"/>
+  <path d="M0 1200 H1124 V1400 Q980 1490 560 1500 Q160 1490 0 1420Z" fill="#8a5a38"/>
+  <g stroke="#74492c" stroke-width="4" fill="none"><path d="M0 1300 Q560 1360 1124 1300"/><path d="M0 1360 Q560 1430 1124 1360"/><path d="M200 1200 v90 M480 1210 v100 M760 1210 v95 M1000 1200 v90 M120 1300 v70 M380 1320 v90 M660 1330 v90 M900 1320 v80"/></g>
+  <ellipse cx="575" cy="1325" rx="350" ry="95" fill="#f3e6cc" stroke="#e6d3b0" stroke-width="6"/>
+  <ellipse cx="575" cy="1325" rx="275" ry="72" fill="none" stroke="#e2c79a" stroke-width="22"/>
+  <ellipse cx="575" cy="1325" rx="190" ry="48" fill="none" stroke="#e2c79a" stroke-width="18"/>
+  <ellipse cx="575" cy="1325" rx="110" ry="26" fill="#f7ecd6"/>
+  <!-- 床 + 树桩 -->
+  <path d="M120 1150 H470 V1240 H120Z" fill="#7a4a28"/>
+  <rect x="120" y="1130" width="350" height="40" rx="10" fill="#7a4a28"/>
+  <path d="M140 1000 q0 -60 60 -60 h120 q60 0 60 60 V1150 H140Z" fill="#7a4a28"/>
+  <rect x="150" y="1080" width="300" height="80" rx="16" fill="#8a5530"/>
+  <path d="M165 1040 q60 -20 140 -10 q120 0 135 40 v50 H165Z" fill="#a8b98a"/>
+  <path d="M240 1010 q60 -15 170 0 q40 30 30 80 q-90 15 -200 -10Z" fill="#97a97a"/>
+  <path d="M192 985 q50 -25 110 -10 q15 20 -5 40 q-50 10 -100 -5 q-15 -12 -5 -25Z" fill="#fbf5e2"/>
+  <path d="M158 1180 v-40 h104 v40Z" fill="#8a5530"/>
+  <ellipse cx="210" cy="1140" rx="52" ry="18" fill="#c99a63"/>
+  <ellipse cx="210" cy="1140" rx="34" ry="11" fill="none" stroke="#a87a48" stroke-width="4"/>
+  <!-- 浴桶 -->
+  <g class="hit tub" filter="url(#sh)">
+    <path d="M850 1120 q0 -40 50 -40 h224 v170 q-40 30 -120 30 h-60 q-90 0 -94 -70Z" fill="#a8713f"/>
+    <path d="M875 1125 q0 -20 30 -20 h219 v65 h-219 q-30 0 -30 -45Z" fill="#6fb0bd"/>
+    <g stroke="#c99a63" stroke-width="10"><path d="M862 1090 v180 M1010 1090 v180 M1108 1090 v180"/></g>
+  </g>
+  <!-- 食盆 -->
+  <g class="hit bowls" filter="url(#sh)">
+    <path d="M62 1290 q0 -40 75 -40 q75 0 75 40 l-10 35 q-65 22 -130 0Z" fill="#a9c79a"/>
+    <ellipse cx="137" cy="1270" rx="70" ry="22" fill="#f4f1e4"/>
+    <path d="M95 1265 l40 -22 l20 8 l-40 22Z M120 1270 l45 -20 l15 10 l-45 20Z" fill="#d8743c"/>
+    <path d="M155 1345 q0 -36 70 -36 q70 0 70 36 l-8 35 q-62 22 -124 0Z" fill="#d9c98c"/>
+    <ellipse cx="225" cy="1328" rx="62" ry="20" fill="#e8dcb0"/>
+    <g fill="#8a5a2a"><circle cx="195" cy="1325" r="8"/><circle cx="215" cy="1318" r="8"/><circle cx="235" cy="1326" r="8"/><circle cx="255" cy="1320" r="8"/><circle cx="225" cy="1334" r="7"/></g>
+  </g>
+  <!-- 盆栽 -->
+  <g filter="url(#sh)">
+    <g fill="#5f9442" stroke="#4f7a35" stroke-width="3">
+      <path d="M60 1200 q-80 -120 -40 -230 q60 90 40 230Z"/><path d="M65 1200 q10 -150 80 -190 q20 110 -80 190Z"/>
+      <path d="M55 1200 q-60 -40 -60 -110 q60 20 60 110Z"/><path d="M70 1205 q60 -60 130 -60 q-30 70 -130 60Z"/>
+    </g>
+    <path d="M0 1200 h120 l-12 100 q-48 15 -108 0Z" fill="#8a5530"/>
+    <rect x="-5" y="1192" width="132" height="22" rx="10" fill="#9a6238"/>
+  </g>
+  <!-- 蘑菇 -->
+  <g filter="url(#sh)">
+    <path d="M36 1206 q0 -46 54 -46 q54 0 54 46Z" fill="#d94b3f"/>
+    <g fill="#fff"><circle cx="68" cy="1186" r="7"/><circle cx="102" cy="1194" r="6"/><circle cx="120" cy="1180" r="5"/><circle cx="86" cy="1200" r="4"/></g>
+    <rect x="74" y="1206" width="26" height="40" rx="10" fill="#f4e6cf"/>
+    <path d="M150 1300 q0 -30 36 -30 q36 0 36 30Z" fill="#e0634f"/>
+    <g fill="#fff"><circle cx="170" cy="1288" r="5"/><circle cx="192" cy="1294" r="4"/></g>
+    <rect x="178" y="1300" width="18" height="28" rx="8" fill="#f4e6cf"/>
+  </g>
+  <!-- 前景蕨叶 -->
+  <g fill="#4f8a3a">
+    <path d="M0 1560 q70 -80 150 -50 q-40 60 -150 90Z"/>
+    <path d="M20 1570 q40 -90 120 -100 q-20 70 -120 130Z"/>
+    <path d="M1124 1520 q-70 -60 -140 -30 q50 50 140 80Z"/>
+  </g>
+</g>
+<!-- 冰雪城堡场景 -->
+<g id="sc-snow" class="hide">
+  <rect width="1124" height="2000" fill="url(#iBg)"/>
+  <circle cx="870" cy="220" r="300" fill="url(#iceGlow)"/>
+  <!-- 冰晶城堡 -->
+  <g>
+    <rect x="150" y="470" width="830" height="330" fill="#cfe6f8"/>
+    <path d="M150 470 h830 v-24 q-70 16 -138 0 q-70 16 -138 0 q-70 16 -138 0 q-70 16 -138 0 q-70 16 -138 0 q-70 16 -140 0Z" fill="#f2faff"/>
+    <rect x="262" y="330" width="120" height="480" fill="#c2dff5"/>
+    <path d="M248 340 L322 200 L396 340Z" fill="#eaf6ff"/>
+    <rect x="760" y="330" width="120" height="480" fill="#c2dff5"/>
+    <path d="M746 340 L820 200 L894 340Z" fill="#eaf6ff"/>
+    <rect x="505" y="250" width="150" height="560" fill="#d4eafa"/>
+    <path d="M488 262 L580 120 L672 262Z" fill="#f2faff"/>
+    <g fill="#8fc4ea">
+      <path d="M558 300 h44 v76 q0 22 -22 22 q-22 0 -22 -22Z"/>
+      <path d="M298 392 h36 v62 q0 18 -18 18 q-18 0 -18 -18Z"/>
+      <path d="M798 392 h36 v62 q0 18 -18 18 q-18 0 -18 -18Z"/>
+    </g>
+    <path d="M262 470 h120 v18 h-120Z M760 470 h120 v16 h-120Z" fill="#eaf6ff"/>
+  </g>
+  <!-- 房屋 -->
+  <polygon points="70,720 565,300 1124,640 1124,1240 70,1240" fill="url(#ice)"/>
+  <polygon points="300,620 575,465 950,660 950,1150 300,1150" fill="#dbeeff"/>
+  <g stroke="#bfddf2" stroke-width="3" opacity=".7"><path d="M320 700 L480 670 M330 820 L560 790 M620 740 L900 700 M330 960 L500 940 M700 900 L930 880"/></g>
+  <path d="M10 730 L565 285 L1130 610 L1130 682 L565 345 L40 768Z" fill="#bcdcf3"/>
+  <path d="M10 730 L565 285 L1130 610 L1130 646 L565 314 L26 754Z" fill="#fff"/>
+  <path d="M262 646 L575 450 L982 670 L970 708 L575 492 L278 676Z" fill="#bcdcf3"/>
+  <path d="M268 642 L575 454 L976 670 L972 696 L575 478 L276 664Z" fill="#fff"/>
+  <rect x="800" y="270" width="140" height="92" rx="10" fill="#cfe6f8"/>
+  <rect x="790" y="252" width="160" height="28" rx="10" fill="#eaf6ff"/>
+  <!-- 冰凌 -->
+  <g fill="#eaf8ff" stroke="#cfe9f8" stroke-width="2">
+    <path d="M116 760 l18 0 l-9 60Z"/><path d="M250 712 l16 0 l-8 52Z"/><path d="M420 682 l18 0 l-9 66Z"/>
+    <path d="M700 690 l18 0 l-9 58Z"/><path d="M880 722 l16 0 l-8 50Z"/><path d="M1020 668 l18 0 l-9 64Z"/>
+  </g>
+  <!-- 柱子 -->
+  <rect x="80" y="740" width="58" height="470" fill="#a6d0f2"/>
+  <rect x="893" y="680" width="54" height="420" fill="#a6d0f2"/>
+  <rect x="330" y="650" width="40" height="500" fill="#c2dff5"/>
+  <g stroke="#e8f6ff" stroke-width="4" opacity=".8"><path d="M92 760 v430 M104 780 v400 M920 700 v380"/></g>
+  <!-- 左窗 -->
+  <path d="M140 930 V800 a72 72 0 0 1 144 0 V930Z" fill="#8fc4ea"/>
+  <path d="M155 930 V810 a57 57 0 0 1 114 0 V930Z" fill="#d8f0ff"/>
+  <path d="M212 760 V930 M155 855 H269" stroke="#eaf6ff" stroke-width="8"/>
+  <!-- 门 -->
+  <path d="M645 1120 V760 a118 118 0 0 1 236 0 V1120Z" fill="#8fc4ea"/>
+  <path d="M658 1120 V775 a105 105 0 0 1 210 0 V1120Z" fill="#cfeaff"/>
+  <path d="M690 870 V782 a73 73 0 0 1 146 0 V870Z" fill="#eaf9ff"/>
+  <path d="M763 714 V870 M690 800 H836" stroke="#fff" stroke-width="10"/>
+  <circle cx="828" cy="950" r="16" fill="#eaf6ff"/>
+  <!-- 右窗 -->
+  <path d="M975 990 V820 a65 75 0 0 1 135 0 V990Z" fill="#8fc4ea"/>
+  <path d="M993 970 V832 a47 57 0 0 1 95 0 V970Z" fill="#d8f0ff"/>
+  <path d="M1042 772 V970 M993 882 H1088" stroke="#eaf6ff" stroke-width="7"/>
+  <!-- 架子 + 冰灯 -->
+  <rect x="400" y="728" width="145" height="20" rx="8" fill="#a6d0f2"/>
+  <rect x="425" y="685" width="30" height="45" rx="8" fill="#c2dff5"/><rect x="470" y="700" width="30" height="30" rx="5" fill="#b6d9f2"/><rect x="503" y="695" width="28" height="35" rx="5" fill="#d8f0ff"/>
+  <g fill="#eaf8ff"><path d="M425 748 l8 0 l-4 26Z"/><path d="M455 748 l8 0 l-4 22Z"/><path d="M520 748 l8 0 l-4 28Z"/></g>
+  <circle class="glowAnim" cx="575" cy="640" r="100" fill="url(#iceGlow)"/>
+  <path d="M545 640 q30 -50 60 0Z" fill="#d8f0ff"/><ellipse cx="575" cy="642" rx="32" ry="9" fill="#fff"/>
+  <!-- 地面 -->
+  <path d="M0 1230 H1124 V1440 Q980 1540 560 1555 Q160 1545 0 1460Z" fill="#a9cfe9"/>
+  <path d="M0 1200 H1124 V1400 Q980 1490 560 1500 Q160 1490 0 1420Z" fill="#d9ecf9"/>
+  <g stroke="#c2e0f4" stroke-width="4" fill="none"><path d="M0 1300 Q560 1360 1124 1300"/><path d="M0 1360 Q560 1430 1124 1360"/><path d="M200 1200 v90 M480 1210 v100 M760 1210 v95 M1000 1200 v90"/></g>
+  <ellipse cx="575" cy="1325" rx="350" ry="95" fill="#eef8ff" stroke="#d5eaf8" stroke-width="6"/>
+  <ellipse cx="575" cy="1325" rx="275" ry="72" fill="none" stroke="#c9e4f6" stroke-width="22"/>
+  <ellipse cx="575" cy="1325" rx="190" ry="48" fill="none" stroke="#c9e4f6" stroke-width="18"/>
+  <ellipse cx="575" cy="1325" rx="110" ry="26" fill="#f4fbff"/>
+  <!-- 床 -->
+  <path d="M120 1150 H470 V1240 H120Z" fill="#a6d0f2"/>
+  <rect x="120" y="1130" width="350" height="40" rx="10" fill="#bfdcf2"/>
+  <path d="M140 1000 q0 -60 60 -60 h120 q60 0 60 60 V1150 H140Z" fill="#c2dff5"/>
+  <rect x="150" y="1080" width="300" height="80" rx="16" fill="#b6d9f2"/>
+  <path d="M165 1040 q60 -20 140 -10 q120 0 135 40 v50 H165Z" fill="#e8f4fd"/>
+  <path d="M240 1010 q60 -15 170 0 q40 30 30 80 q-90 15 -200 -10Z" fill="#bfe0f5"/>
+  <path d="M192 985 q50 -25 110 -10 q15 20 -5 40 q-50 10 -100 -5 q-15 -12 -5 -25Z" fill="#fbfeff"/>
+  <!-- 床头灯 + 边桌 -->
+  <rect x="384" y="1030" width="86" height="110" rx="12" fill="#b6d9f2"/>
+  <rect x="392" y="1040" width="70" height="22" rx="6" fill="#d8f0ff"/>
+  <circle cx="428" cy="990" r="66" fill="url(#iceGlow)"/>
+  <path d="M400 1000 q28 -48 56 0Z" fill="#eaf8ff"/>
+  <rect x="422" y="1000" width="10" height="30" fill="#c2dff5"/>
+  <!-- 冰浴缸 -->
+  <g class="hit tub" filter="url(#sh)">
+    <path d="M850 1120 q0 -40 50 -40 h224 v170 q-40 30 -120 30 h-60 q-90 0 -94 -70Z" fill="#f4fbff"/>
+    <path d="M875 1125 q0 -20 30 -20 h219 v65 h-219 q-30 0 -30 -45Z" fill="#9fd8ee"/>
+    <g fill="#eaf8ff"><path d="M866 1088 l12 0 l-6 34Z"/><path d="M1080 1088 l12 0 l-6 34Z"/></g>
+    <path d="M880 1270 q10 20 30 10 M1010 1270 q-10 50 30 60 q30 -5 20 -55" fill="#cfe6f8"/>
+  </g>
+  <!-- 食盆 -->
+  <g class="hit bowls" filter="url(#sh)">
+    <path d="M62 1290 q0 -40 75 -40 q75 0 75 40 l-10 35 q-65 22 -130 0Z" fill="#d8ecf9"/>
+    <ellipse cx="137" cy="1270" rx="70" ry="22" fill="#f7fcff"/>
+    <path d="M95 1265 l40 -22 l20 8 l-40 22Z M120 1270 l45 -20 l15 10 l-45 20Z" fill="#d8743c"/>
+    <path d="M155 1345 q0 -36 70 -36 q70 0 70 36 l-8 35 q-62 22 -124 0Z" fill="#e8f4fd"/>
+    <ellipse cx="225" cy="1328" rx="62" ry="20" fill="#f7fcff"/>
+    <g fill="#c08a4a"><circle cx="195" cy="1325" r="8"/><circle cx="215" cy="1318" r="8"/><circle cx="235" cy="1326" r="8"/><circle cx="255" cy="1320" r="8"/><circle cx="225" cy="1334" r="7"/></g>
+  </g>
+  <!-- 冰叶盆栽 -->
+  <g filter="url(#sh)">
+    <g fill="#bfe0f5" stroke="#9fc6e4" stroke-width="3">
+      <path d="M60 1200 q-80 -120 -40 -230 q60 90 40 230Z"/><path d="M65 1200 q10 -150 80 -190 q20 110 -80 190Z"/>
+      <path d="M55 1200 q-60 -40 -60 -110 q60 20 60 110Z"/><path d="M70 1205 q60 -60 130 -60 q-30 70 -130 60Z"/>
+    </g>
+    <path d="M0 1200 h120 l-12 100 q-48 15 -108 0Z" fill="#d8ecf9"/>
+    <rect x="-5" y="1192" width="132" height="22" rx="10" fill="#eaf6ff"/>
+  </g>
+  <!-- 雪堆 + 雪花 -->
+  <g fill="#fff" opacity=".9">
+    <path d="M0 1520 q90 -70 200 -20 q60 30 90 90 H0Z"/><path d="M1124 1500 q-90 -60 -190 -10 q-60 30 -80 90 h270Z"/>
+  </g>
+  <g id="flakes" fill="#fff" opacity=".85">
+    <circle cx="90" cy="180" r="6"/><circle cx="240" cy="420" r="4"/><circle cx="400" cy="240" r="5"/><circle cx="560" cy="120" r="4"/>
+    <circle cx="720" cy="360" r="6"/><circle cx="880" cy="200" r="4"/><circle cx="1040" cy="440" r="5"/><circle cx="160" cy="680" r="4"/>
+    <circle cx="320" cy="900" r="5"/><circle cx="480" cy="620" r="4"/><circle cx="660" cy="820" r="6"/><circle cx="820" cy="1060" r="4"/>
+    <circle cx="980" cy="760" r="5"/><circle cx="1100" cy="980" r="4"/><circle cx="60" cy="1020" r="5"/><circle cx="220" cy="1280" r="4"/>
+    <circle cx="520" cy="1180" r="5"/><circle cx="700" cy="1380" r="4"/><circle cx="900" cy="1320" r="6"/><circle cx="1060" cy="1440" r="4"/>
+    <circle cx="380" cy="1480" r="5"/><circle cx="640" cy="1560" r="4"/><circle cx="120" cy="1600" r="5"/><circle cx="860" cy="1660" r="4"/>
+  </g>
+</g>
+<!-- 海边别墅场景 -->
+<g id="sc-sea" class="hide">
+  <rect width="1124" height="2000" fill="url(#sBg)"/>
+  <circle cx="930" cy="190" r="150" fill="#fff6c8" opacity=".7"/>
+  <rect y="660" width="1124" height="300" fill="url(#sea)"/>
+  <g class="wave" fill="none" stroke="#cfeeea" stroke-width="6" opacity=".75">
+    <path d="M-40 740 q100 -16 200 0 t200 0 t200 0 t200 0 t200 0"/>
+    <path d="M-40 840 q100 -16 200 0 t200 0 t200 0 t200 0 t200 0"/>
+  </g>
+  <path d="M0 930 Q560 890 1124 940 V2000 H0Z" fill="url(#sand)"/>
+  <g fill="#e6cfa0"><ellipse cx="180" cy="1500" rx="90" ry="22"/><ellipse cx="680" cy="1520" rx="110" ry="24"/><ellipse cx="1000" cy="1490" rx="80" ry="20"/></g>
+  <!-- 二层 -->
+  <path d="M225 330 L575 150 L925 330Z" fill="#6fb0dc"/>
+  <path d="M240 332 L575 168 L910 330Z" fill="#8ec6ea"/>
+  <rect x="250" y="330" width="650" height="230" fill="url(#siding)"/>
+  <g fill="#fff4cf" stroke="#fff" stroke-width="7">
+    <path d="M420 470 V400 a46 46 0 0 1 92 0 V470Z"/>
+    <path d="M620 470 V400 a46 46 0 0 1 92 0 V470Z"/>
+  </g>
+  <path d="M466 398 V470 M666 398 V470" stroke="#fff" stroke-width="6"/>
+  <!-- 阳台 -->
+  <rect x="244" y="552" width="662" height="16" rx="6" fill="#fff"/>
+  <rect x="244" y="600" width="662" height="16" rx="6" fill="#fff"/>
+  <g fill="#fff"><rect x="270" y="556" width="10" height="48"/><rect x="320" y="556" width="10" height="48"/><rect x="370" y="556" width="10" height="48"/><rect x="420" y="556" width="10" height="48"/><rect x="470" y="556" width="10" height="48"/><rect x="520" y="556" width="10" height="48"/><rect x="570" y="556" width="10" height="48"/><rect x="620" y="556" width="10" height="48"/><rect x="670" y="556" width="10" height="48"/><rect x="720" y="556" width="10" height="48"/><rect x="770" y="556" width="10" height="48"/><rect x="820" y="556" width="10" height="48"/><rect x="870" y="556" width="10" height="48"/></g>
+  <!-- 一层 -->
+  <rect x="70" y="616" width="980" height="624" fill="#f7fbfc"/>
+  <rect x="300" y="660" width="650" height="490" fill="#eaf4f8"/>
+  <!-- 木架廊 -->
+  <g fill="#d9ab77" stroke="#c1904f" stroke-width="2">
+    <rect x="16" y="600" width="1092" height="22" rx="8"/>
+    <rect x="16" y="634" width="1092" height="18" rx="8"/>
+  </g>
+  <g fill="#e2b783"><rect x="44" y="640" width="26" height="600"/><rect x="1054" y="640" width="26" height="600"/></g>
+  <!-- 左窗 -->
+  <path d="M140 930 V800 a72 72 0 0 1 144 0 V930Z" fill="#8ec6ea"/>
+  <path d="M155 930 V810 a57 57 0 0 1 114 0 V930Z" fill="#dff2fb"/>
+  <path d="M212 760 V930 M155 855 H269" stroke="#fff" stroke-width="8"/>
+  <!-- 门 -->
+  <path d="M645 1120 V760 a118 118 0 0 1 236 0 V1120Z" fill="#8ec6ea"/>
+  <path d="M658 1120 V775 a105 105 0 0 1 210 0 V1120Z" fill="#dff2fb"/>
+  <path d="M690 870 V782 a73 73 0 0 1 146 0 V870Z" fill="#fff4cf"/>
+  <path d="M763 714 V870 M690 800 H836" stroke="#fff" stroke-width="10"/>
+  <circle cx="828" cy="950" r="15" fill="#e8d6a8"/>
+  <!-- 右窗 -->
+  <path d="M975 990 V820 a65 75 0 0 1 135 0 V990Z" fill="#8ec6ea"/>
+  <path d="M993 970 V832 a47 57 0 0 1 95 0 V970Z" fill="#dff2fb"/>
+  <path d="M1042 772 V970 M993 882 H1088" stroke="#fff" stroke-width="7"/>
+  <!-- 贝壳挂饰 -->
+  <g fill="#f6d9c4" stroke="#e0b79c" stroke-width="2">
+    <path d="M404 876 q22 -30 44 0 q-10 26 -22 26 q-12 0 -22 -26Z"/>
+    <path d="M452 890 q18 -24 36 0 q-8 22 -18 22 q-10 0 -18 -22Z"/>
+  </g>
+  <rect x="396" y="905" width="100" height="10" rx="5" fill="#d9ab77"/>
+  <!-- 地毯 -->
+  <ellipse cx="575" cy="1325" rx="350" ry="95" fill="#f7efdc" stroke="#ecdcc2" stroke-width="6"/>
+  <ellipse cx="575" cy="1325" rx="275" ry="72" fill="none" stroke="#e8d6b4" stroke-width="22"/>
+  <ellipse cx="575" cy="1325" rx="190" ry="48" fill="none" stroke="#e8d6b4" stroke-width="18"/>
+  <ellipse cx="575" cy="1325" rx="110" ry="26" fill="#fbf4e6"/>
+  <!-- 床 -->
+  <path d="M120 1150 H470 V1240 H120Z" fill="#e8dcc4"/>
+  <rect x="120" y="1130" width="350" height="40" rx="10" fill="#fff"/>
+  <path d="M140 1000 q0 -60 60 -60 h120 q60 0 60 60 V1150 H140Z" fill="#fff"/>
+  <rect x="150" y="1080" width="300" height="80" rx="16" fill="#f4f8fa"/>
+  <path d="M165 1040 q60 -20 140 -10 q120 0 135 40 v50 H165Z" fill="#bfe3f5"/>
+  <path d="M240 1010 q60 -15 170 0 q40 30 30 80 q-90 15 -200 -10Z" fill="#a9d4ec"/>
+  <path d="M192 985 q50 -25 110 -10 q15 20 -5 40 q-50 10 -100 -5 q-15 -12 -5 -25Z" fill="#fff"/>
+  <!-- 藤椅 -->
+  <g filter="url(#sh)">
+    <path d="M760 1240 v-96 q0 -46 56 -46 q56 0 56 46 v96Z" fill="url(#cane)"/>
+    <path d="M776 1150 q0 -34 40 -34 q40 0 40 34 v40 h-80Z" fill="#f4f0e4"/>
+    <path d="M770 1240 v20 M856 1240 v20" stroke="#b98a50" stroke-width="10"/>
+    <path d="M880 1240 v-80 q0 -40 48 -40 q48 0 48 40 v80Z" fill="url(#cane)"/>
+    <path d="M894 1168 q0 -30 34 -30 q34 0 34 30 v34 h-68Z" fill="#e8f4f8"/>
+  </g>
+  <!-- 浴缸 -->
+  <g class="hit tub" filter="url(#sh)">
+    <path d="M1030 1100 V1020 q0 -30 30 -30 q30 0 30 30 v60" fill="none" stroke="#d9c49a" stroke-width="14" stroke-linecap="round"/>
+    <path d="M1000 1040 h50 M1040 1100 v40" stroke="#d9c49a" stroke-width="12" stroke-linecap="round"/>
+    <path d="M850 1120 q0 -40 50 -40 h224 v170 q-40 30 -120 30 h-60 q-90 0 -94 -70Z" fill="#ffffff"/>
+    <path d="M875 1125 q0 -20 30 -20 h219 v65 h-219 q-30 0 -30 -45Z" fill="#9fd8e6"/>
+  </g>
+  <!-- 食盆 -->
+  <g class="hit bowls" filter="url(#sh)">
+    <path d="M62 1290 q0 -40 75 -40 q75 0 75 40 l-10 35 q-65 22 -130 0Z" fill="#cfe5f0"/>
+    <ellipse cx="137" cy="1270" rx="70" ry="22" fill="#f7f6ee"/>
+    <path d="M95 1265 l40 -22 l20 8 l-40 22Z M120 1270 l45 -20 l15 10 l-45 20Z" fill="#d8743c"/>
+    <path d="M155 1345 q0 -36 70 -36 q70 0 70 36 l-8 35 q-62 22 -124 0Z" fill="#fbe6a8"/>
+    <ellipse cx="225" cy="1328" rx="62" ry="20" fill="#f7f0d4"/>
+    <g fill="#b4762f"><circle cx="195" cy="1325" r="8"/><circle cx="215" cy="1318" r="8"/><circle cx="235" cy="1326" r="8"/><circle cx="255" cy="1320" r="8"/><circle cx="225" cy="1334" r="7"/></g>
+  </g>
+  <!-- 盆栽 -->
+  <g filter="url(#sh)">
+    <g fill="#7fb35a" stroke="#5f9442" stroke-width="3">
+      <path d="M60 1200 q-80 -120 -40 -230 q60 90 40 230Z"/><path d="M65 1200 q10 -150 80 -190 q20 110 -80 190Z"/>
+      <path d="M55 1200 q-60 -40 -60 -110 q60 20 60 110Z"/><path d="M72 1205 q60 -70 140 -60 q-40 80 -140 60Z"/>
+    </g>
+    <path d="M0 1200 h120 l-12 100 q-48 15 -108 0Z" fill="#d79a6a"/>
+    <rect x="-5" y="1192" width="132" height="22" rx="10" fill="#e5ad7e"/>
+  </g>
+  <!-- 沙滩小物 -->
+  <g fill="#f2b8a2"><path d="M520 1500 l6 12 l10 -2 l-6 12 l8 8 l-12 2Z"/><ellipse cx="640" cy="1520" rx="16" ry="10"/></g>
+  <g fill="#e8f4f8" stroke="#cfe4ec" stroke-width="2"><ellipse cx="700" cy="1540" rx="20" ry="12"/><ellipse cx="676" cy="1552" rx="12" ry="8"/></g>
+</g>
+<!-- 心形 + 状态条 -->
+<path id="heart" d="M562 815 c-40 -28 -40 -62 -14 -70 q14 -4 14 12 q0 -16 14 -12 c26 8 26 42 -14 70Z" fill="#f47b84" stroke="#fff" stroke-width="5" filter="url(#sh)"/>
+<g id="bars">
+  <rect x="390" y="832" width="106" height="30" rx="15" fill="#fff" filter="url(#sh)"/>
+  <rect x="512" y="832" width="106" height="30" rx="15" fill="#fff" filter="url(#sh)"/>
+  <rect x="632" y="832" width="106" height="30" rx="15" fill="#fff" filter="url(#sh)"/>
+  <rect id="b0" class="bar-fill" x="397" y="839" width="78" height="16" rx="8" fill="#f2737b"/>
+  <rect id="b1" class="bar-fill" x="519" y="839" width="82" height="16" rx="8" fill="#f5c93c"/>
+  <rect id="b2" class="bar-fill" x="639" y="839" width="80" height="16" rx="8" fill="#86cc4f"/>
+</g>
+<!-- 小兔子 -->
+<g id="decorLayer"></g>
+<g id="pet" class="hit">
+  <ellipse cx="560" cy="1332" rx="140" ry="22" fill="#c99a63" opacity=".28"/>
+  <g id="earL" filter="url(#fuzz)">
+    <path d="M500 1015 q-55 -85 -42 -140 q10 -30 36 -10 q38 42 46 140Z" fill="url(#fur)"/>
+    <path d="M506 990 q-36 -62 -28 -100 q8 -14 20 -4 q26 36 28 100Z" fill="#f7b3b4"/>
+  </g>
+  <g id="earR" filter="url(#fuzz)">
+    <path d="M598 1015 q8 -98 46 -140 q26 -20 36 10 q12 55 -42 140Z" fill="url(#fur)"/>
+    <path d="M606 990 q6 -70 34 -102 q12 -10 20 4 q6 42 -28 102Z" fill="#f7b3b4"/>
+  </g>
+  <g filter="url(#fuzz)">
+    <circle cx="682" cy="1268" r="32" fill="url(#fur)"/>
+    <path d="M458 1308 q-22 -140 45 -200 h114 q67 60 45 200 q-5 25 -40 25 h-124 q-35 0 -40 -25Z" fill="url(#fur)"/>
+    <ellipse cx="482" cy="1306" rx="46" ry="28" fill="url(#fur)"/>
+    <ellipse cx="638" cy="1306" rx="46" ry="28" fill="url(#fur)"/>
+    <ellipse cx="532" cy="1300" rx="28" ry="24" fill="url(#fur)"/>
+    <ellipse cx="588" cy="1300" rx="28" ry="24" fill="url(#fur)"/>
+    <ellipse cx="560" cy="1082" rx="122" ry="106" fill="url(#fur)"/>
+  </g>
+  <ellipse cx="515" cy="1080" rx="23" ry="26" fill="#2b2622"/>
+  <ellipse cx="605" cy="1080" rx="23" ry="26" fill="#2b2622"/>
+  <ellipse cx="515" cy="1089" rx="16" ry="12" fill="#6b5a4e" opacity=".6"/>
+  <ellipse cx="605" cy="1089" rx="16" ry="12" fill="#6b5a4e" opacity=".6"/>
+  <circle cx="507" cy="1069" r="8" fill="#fff"/><circle cx="597" cy="1069" r="8" fill="#fff"/>
+  <circle cx="522" cy="1093" r="3.5" fill="#fff"/><circle cx="612" cy="1093" r="3.5" fill="#fff"/>
+  <ellipse cx="483" cy="1118" rx="20" ry="11" fill="#f8b9b6" opacity=".65"/>
+  <ellipse cx="637" cy="1118" rx="20" ry="11" fill="#f8b9b6" opacity=".65"/>
+  <path d="M551 1100 h18 l-9 9Z" fill="#f29a9a"/>
+  <path d="M560 1109 q-6 13 -18 7 M560 1109 q6 13 18 7" fill="none" stroke="#a46a5a" stroke-width="3" stroke-linecap="round"/>
+</g>
+</svg>`;
+
 /* =====================================================================
    视图：首页
    ===================================================================== */
@@ -840,8 +1466,200 @@ function viewHome(){
         (boxOpen ? '' : '<button class="btn small" data-action="box">开启</button>') +
       '</div>' : '') +
 
-    '<div class="tip-strip">' + (streak >= 3 ? '🔥 连续打卡 ' + streak + ' 天，继续保持！' : '每天打卡，宠物就会长大一点点 🐣') + '</div>'
+    '<div class="tip-strip">' + (streak >= 3 ? '🔥 连续打卡 ' + streak + ' 天，继续保持！' : '每天打卡，兔兔就会长大一点点 🐰') + '</div>'
   );
+}
+
+/* =====================================================================
+   视图：兔兔小屋
+   ===================================================================== */
+function viewPet(){
+  const pts = getPoints();
+  const st  = petStage(S.pet.exp);
+  const nx  = PET_STAGES[st.idx+1];
+  return (
+    '<div class="pr-head">' +
+      '<div>' +
+        '<div class="pr-title">兔兔小屋 · ' + st.name + '</div>' +
+        '<div class="pr-sub">Lv.' + (st.idx+1) + ' · 经验 ' + S.pet.exp + (nx ? ' / ' + nx.need : '（已满级）') + '</div>' +
+      '</div>' +
+      '<div class="pr-pts">💰 ' + pts + '</div>' +
+    '</div>' +
+
+    '<div class="room-card">' + PET_ROOM_SVG + '</div>' +
+
+    '<div class="pr-actions">' +
+      '<button class="btn" data-action="pet-feed">🥕 喂胡萝卜<em>-10 积分</em></button>' +
+      '<button class="btn" data-action="pet-wash">🛁 洗澡<em>-10 积分</em></button>' +
+      '<button class="btn free" data-action="pet-play">💗 摸摸头<em>免费</em></button>' +
+      '<button class="btn free" data-action="pet-house">🏠 房屋主题<em>已拥有 ' + S.pet.houses.length + '/' + PET_HOUSES.length + '</em></button>' +
+      '<button class="btn free" data-action="pet-decor" style="grid-column:1 / -1">🎀 装饰商店<em>已拥有 ' + S.pet.decor.length + ' 件</em></button>' +
+    '</div>' +
+
+    '<div class="pr-note">饱腹、心情、清洁每天会慢慢下降，记得照顾兔兔；打卡能让它长大。</div>'
+  );
+}
+
+/* 把状态、房屋、装饰画进房间 */
+function petPaint(){
+  const svg = $('.room-svg');
+  if(!svg) return;
+  PET_HOUSES.forEach(function(h){
+    const g = svg.querySelector('#sc-' + h.id);
+    if(g) g.classList.toggle('hide', h.id !== S.pet.house);
+  });
+  [S.pet.hunger, S.pet.mood, S.pet.clean].forEach(function(v, i){
+    const el = svg.querySelector('#b' + i);
+    if(el) el.setAttribute('width', Math.max(16, 92 * v / 100));
+  });
+  const layer = svg.querySelector('#decorLayer');
+  if(!layer) return;
+  while(layer.firstChild) layer.removeChild(layer.firstChild);
+  let s = '';
+  S.pet.decor.forEach(function(id){
+    const d = PET_DECOR.find(function(x){ return x.id === id; });
+    if(!d) return;
+    s += '<g transform="translate(' + d.pos[0] + ',' + d.pos[1] + ') scale(' + d.scale + ')">' + d.art() + '</g>';
+  });
+  if(!s) return;
+  const doc = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg">' + s + '</svg>', 'image/svg+xml');
+  Array.prototype.forEach.call(doc.documentElement.childNodes, function(n){
+    layer.appendChild(document.importNode(n, true));
+  });
+}
+function petHop(){
+  const pet = $('.room-svg #pet');
+  if(!pet) return;
+  pet.classList.remove('hop');
+  void pet.getBoundingClientRect();
+  pet.classList.add('hop');
+  setTimeout(function(){ pet.classList.remove('hop'); }, 620);
+}
+function petTick(){
+  const k = today();
+  if(!S.pet.lastTick){ S.pet.lastTick = k; save(); return; }
+  let n = 0, cur = S.pet.lastTick;
+  while(cur < k && n < 10){ cur = addDays(cur, 1); n++; }
+  if(n <= 0) return;
+  S.pet.hunger = Math.max(0, S.pet.hunger - 10 * n);
+  S.pet.clean  = Math.max(0, S.pet.clean  - 10 * n);
+  S.pet.mood   = Math.max(0, S.pet.mood   - 6  * n);
+  S.pet.lastTick = k;
+  save();
+}
+
+const PET_ACTS = {
+  feed:{cost:10, key:'hunger', gain:20, word:'胡萝卜', tip:'兔兔吃得饱饱的 🥕'},
+  wash:{cost:10, key:'clean',  gain:20, word:'洗澡',   tip:'兔兔香喷喷的 🛁'}
+};
+function petAct(kind){
+  const a = PET_ACTS[kind];
+  if(!a) return;
+  const pts = getPoints();
+  if(pts < a.cost){ toast('积分不够啦，去完成作业赚积分吧 💪'); sound('pop'); return; }
+  addLedger(-a.cost, '兔兔' + a.word, 'pet');
+  S.pet[a.key] = Math.min(100, S.pet[a.key] + a.gain);
+  petExp(2);
+  save(); render(); petHop();
+  floatPoints('-' + a.cost);
+  sound('ding');
+  toast(a.tip);
+}
+function petPlay(){
+  S.pet.mood = Math.min(100, S.pet.mood + 8);
+  petExp(1);
+  save(); render(); petHop();
+  sound('pop');
+  toast('兔兔很开心 💗');
+}
+
+/* ---------------- 房屋 / 装饰面板 ---------------- */
+let petPendingHouse = null, petPendingDecor = null;
+
+function housePreview(h){
+  const c = h.card;
+  let s = '<svg viewBox="0 0 140 100" xmlns="http://www.w3.org/2000/svg">';
+  s += '<rect width="140" height="100" rx="10" fill="' + c.sky + '"/>';
+  s += '<rect y="78" width="140" height="22" rx="8" fill="' + c.ground + '"/>';
+  s += '<rect x="38" y="46" width="64" height="38" fill="' + c.wall + '" stroke="' + c.line + '" stroke-width="2"/>';
+  s += '<path d="M28 48 L70 14 L112 48Z" fill="' + c.roof + '" stroke="' + c.line + '" stroke-width="2"/>';
+  s += '<path d="M62 84 v-16 a8 8 0 0 1 16 0 v16Z" fill="' + c.door + '"/>';
+  s += '<rect x="46" y="56" width="12" height="12" fill="#fff4cf" stroke="' + c.line + '" stroke-width="1.5"/>';
+  s += '<rect x="82" y="56" width="12" height="12" fill="#fff4cf" stroke="' + c.line + '" stroke-width="1.5"/>';
+  if(h.id === 'snow')   s += '<path d="M28 48 L70 14 L112 48" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>';
+  if(h.id === 'forest') s += '<path d="M30 46 L70 15 L110 46" fill="none" stroke="#7cae4e" stroke-width="5" stroke-linecap="round"/>';
+  if(h.id === 'sea')    s += '<rect x="28" y="48" width="84" height="4" fill="#fff"/>';
+  return s + '</svg>';
+}
+function decorPreview(d){
+  return '<svg viewBox="-8 -10 ' + (d.w + 16) + ' ' + (d.h + 20) + '" xmlns="http://www.w3.org/2000/svg">' + d.art() + '</svg>';
+}
+function petHouseHTML(){
+  return '<h3 class="m-title">房屋主题</h3>' +
+    '<div class="small muted" style="margin-bottom:6px">先点一下选中，再点一下确认购买</div>' +
+    '<div class="panel-grid">' +
+      PET_HOUSES.map(function(h){
+        const owned = S.pet.houses.indexOf(h.id) >= 0, using = S.pet.house === h.id;
+        const tag = using ? '<span class="tag use">已应用</span>'
+                  : owned ? '<span class="tag own">已拥有</span>'
+                  : petPendingHouse === h.id ? '<span class="tag">再点确认 -' + h.price + '</span>'
+                  : '<span class="tag">' + h.price + ' 积分</span>';
+        return '<button class="pcard' + (petPendingHouse === h.id ? ' sel' : '') + '" data-action="pet-house-pick" data-id="' + h.id + '">' +
+          housePreview(h) + '<b>' + h.name + '</b>' + tag + '</button>';
+      }).join('') +
+    '</div>' +
+    '<div class="m-actions"><button class="btn ghost" data-action="close">关闭</button></div>';
+}
+function petDecorHTML(){
+  return '<h3 class="m-title">装饰商店</h3>' +
+    '<div class="small muted" style="margin-bottom:6px">买下后自动摆在房间里，先点选中再点确认</div>' +
+    '<div class="panel-grid">' +
+      PET_DECOR.map(function(d){
+        const owned = S.pet.decor.indexOf(d.id) >= 0;
+        const tag = owned ? '<span class="tag own">已拥有</span>'
+                  : petPendingDecor === d.id ? '<span class="tag">再点确认 -' + d.price + '</span>'
+                  : '<span class="tag">' + d.price + ' 积分</span>';
+        return '<button class="pcard' + (petPendingDecor === d.id ? ' sel' : '') + '" data-action="pet-decor-pick" data-id="' + d.id + '">' +
+          decorPreview(d) + '<b>' + d.name + '</b>' + tag + '</button>';
+      }).join('') +
+    '</div>' +
+    '<div class="m-actions"><button class="btn ghost" data-action="close">关闭</button></div>';
+}
+function openPetHousePanel(){ petPendingHouse = null; openModal(petHouseHTML()); }
+function openPetDecorPanel(){ petPendingDecor = null; openModal(petDecorHTML()); }
+
+function pickHouse(id){
+  const h = PET_HOUSES.find(function(x){ return x.id === id; });
+  if(!h) return;
+  if(S.pet.house === id){ toast('正在住这间小屋'); return; }
+  if(S.pet.houses.indexOf(id) < 0){
+    const pts = getPoints();
+    if(pts < h.price){ toast('积分不足，还差 ' + (h.price - pts) + ' 积分'); return; }
+    if(petPendingHouse !== id){ petPendingHouse = id; openModal(petHouseHTML()); return; }
+    addLedger(-h.price, '换房屋：' + h.name, 'pet');
+    S.pet.houses.push(id);
+  }
+  S.pet.house = id;
+  petPendingHouse = null;
+  save(); render();
+  openModal(petHouseHTML());
+  confetti(14); sound('level');
+  toast('已经搬到「' + h.name + '」🏠');
+}
+function pickDecor(id){
+  const d = PET_DECOR.find(function(x){ return x.id === id; });
+  if(!d) return;
+  if(S.pet.decor.indexOf(id) >= 0){ toast('已经买过啦'); return; }
+  const pts = getPoints();
+  if(pts < d.price){ toast('积分不足，还差 ' + (d.price - pts) + ' 积分'); return; }
+  if(petPendingDecor !== id){ petPendingDecor = id; openModal(petDecorHTML()); return; }
+  addLedger(-d.price, '装饰：' + d.name, 'pet');
+  S.pet.decor.push(id);
+  petPendingDecor = null;
+  save(); render();
+  openModal(petDecorHTML());
+  confetti(8); sound('ding');
+  toast(d.name + '已经摆好啦 🎀');
 }
 
 /* =====================================================================
@@ -1097,10 +1915,12 @@ function render(){
   renderTop();
   const el = $('#view');
   if(view === 'home')      el.innerHTML = viewHome();
+  else if(view === 'pet')  el.innerHTML = viewPet();
   else if(view === 'shop') el.innerHTML = viewShop();
   else if(view === 'cal')  el.innerHTML = viewCal();
   else                     el.innerHTML = viewMe();
   renderTabs();
+  if(view === 'pet') petPaint();
   if(parentOpen) renderParent();
 }
 
@@ -1127,7 +1947,7 @@ function renderTop(){
 }
 
 function renderTabs(){
-  const tabs = [['home','打卡','🏠'],['shop','商城','🛒'],['cal','日历','📅'],['me','我的','🎨']];
+  const tabs = [['home','打卡','🏠'],['pet','兔兔','🐰'],['shop','商城','🛒'],['cal','日历','📅'],['me','我的','🎨']];
   $('#tabbar').innerHTML = '<div class="tab-inner">' +
     tabs.map(function(t){
       return '<button class="tab' + (view === t[0] ? ' on' : '') + '" data-action="tab" data-v="' + t[0] + '">' +
@@ -1781,15 +2601,15 @@ document.addEventListener('click', function(e){
 
     case 'check': checkIn(id); break;
     case 'box': openBox(); break;
-    case 'pet-tap': {
-      sound('pop');
-      const st = petStage(S.pet.exp);
-      const msgs = ['今天也要加油哦！','我最喜欢你啦 🥰','打卡我就长大一点点','一起完成今天的任务吧','你真棒！'];
-      toast(st.emoji + ' ' + msgs[Math.floor(Math.random()*msgs.length)]);
-      el.style.transform = 'scale(1.14) rotate(-8deg)';
-      setTimeout(function(){ el.style.transform = ''; }, 220);
-      break;
-    }
+    case 'pet-tap': sound('pop'); go('pet'); break;
+
+    case 'pet-feed': petAct('feed'); break;
+    case 'pet-wash': petAct('wash'); break;
+    case 'pet-play': petPlay(); break;
+    case 'pet-house': openPetHousePanel(); break;
+    case 'pet-decor': openPetDecorPanel(); break;
+    case 'pet-house-pick': pickHouse(id); break;
+    case 'pet-decor-pick': pickDecor(id); break;
 
     case 'cat': ui.shopCat = el.dataset.k; render(); break;
     case 'redeem': redeem(id); break;
@@ -1993,6 +2813,7 @@ function pinCheck(){
    ===================================================================== */
 function boot(){
   S = load();
+  petTick();
   document.body.dataset.theme = S.profile.theme;
   ui.calMonth = today().slice(0,7);
   ui.selDay = today();
