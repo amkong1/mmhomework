@@ -431,7 +431,42 @@ select.input{background-image:none}
 /* ============ 兔兔小屋 ============ */
 .room-card{
   background:linear-gradient(160deg,#fdf4e3,#f4e3c8);border-radius:26px;padding:7px;
-  box-shadow:0 10px 26px rgba(70,50,110,.14);margin-bottom:12px;
+  box-shadow:0 10px 26px rgba(70,50,110,.14);margin-bottom:12px;position:relative;
+}
+/* 左上角状态：饱腹感 / 清洁度 */
+.pet-stat{
+  position:absolute;left:16px;top:16px;z-index:2;pointer-events:none;
+  background:rgba(255,255,255,.9);border-radius:14px;padding:7px 10px;
+  box-shadow:0 4px 12px rgba(120,80,40,.18);display:flex;flex-direction:column;gap:5px;
+}
+.ps-row{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#6b4a2a;white-space:nowrap}
+.ps-row i{display:block;width:58px;height:8px;border-radius:99px;background:#f1e4d0;overflow:hidden}
+.ps-row b{display:block;height:100%;border-radius:99px;transition:width .4s}
+.ps-row.h b{background:#f5a23c}
+.ps-row.c b{background:#5bb6f0}
+.ps-row em{font-style:normal;min-width:22px;text-align:right;font-size:11px}
+.ps-row.low b{background:#f2737b}
+.ps-row.low em{color:#e0505a}
+/* 兔兔说话气泡 */
+.pet-bubble{
+  position:absolute;left:50%;top:27%;z-index:3;pointer-events:none;
+  width:max-content;max-width:80%;text-align:center;line-height:1.4;
+  background:#fff;color:#6b4a2a;font-weight:800;font-size:14px;padding:8px 14px;border-radius:16px;
+  box-shadow:0 6px 16px rgba(120,80,40,.22);
+  opacity:0;transform:translate(-50%,8px) scale(.8);transition:opacity .25s,transform .25s;
+}
+.pet-bubble.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.pet-bubble::after{
+  content:'';position:absolute;left:50%;bottom:-7px;margin-left:-7px;
+  border:7px solid transparent;border-bottom:0;border-top-color:#fff;
+}
+/* 开心时冒出的小爱心 */
+.pet-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2;border-radius:26px}
+.pet-fx span{position:absolute;top:55%;font-size:22px;opacity:0;animation:petheart 1.6s ease-out forwards}
+@keyframes petheart{
+  0%{opacity:0;transform:translate(0,0) scale(.6)}
+  20%{opacity:1}
+  100%{opacity:0;transform:translate(var(--dx,0),-130px) scale(1.15)}
 }
 .room-svg{width:100%;display:block;border-radius:20px;overflow:hidden}
 .room-svg text{font-family:"Arial Rounded MT Bold","PingFang SC","Microsoft YaHei",sans-serif;font-weight:900}
@@ -442,6 +477,18 @@ select.input{background-image:none}
 .room-svg #pet.hop{animation:hop .5s}
 @keyframes roomhop{0%,100%{transform:translateY(0)}40%{transform:translateY(-38px) scale(1.02,.98)}70%{transform:translateY(0) scale(1.04,.96)}}
 .room-svg #pet.hop{animation-name:roomhop}
+/* 转圈圈：边跳边转身两圈 */
+.room-svg #pet.spin{animation:petspin 1.2s ease-in-out}
+@keyframes petspin{
+  0%,100%{transform:translateY(0) scaleX(1)}
+  12.5%{transform:translateY(-18px) scaleX(0)}
+  25%{transform:translateY(-30px) scaleX(-1)}
+  37.5%{transform:translateY(-36px) scaleX(0)}
+  50%{transform:translateY(-30px) scaleX(1)}
+  62.5%{transform:translateY(-36px) scaleX(0)}
+  75%{transform:translateY(-30px) scaleX(-1)}
+  87.5%{transform:translateY(-18px) scaleX(0)}
+}
 .room-svg #earL,.room-svg #earR{transform-box:fill-box;transform-origin:50% 100%;animation:ear 4s infinite}
 .room-svg #earR{animation-delay:.3s}
 @keyframes ear{0%,88%,100%{transform:rotate(0)}93%{transform:rotate(-8deg)}}
@@ -628,7 +675,7 @@ function defaultState(){
       ownedThemes: ['candy'],
       createdAt: Date.now()
     },
-    pet: { exp: 0, hunger: 70, mood: 70, clean: 70, house: 'warm', houses: ['warm'], decor: [], lastTick: '' },
+    pet: { exp: 0, hunger: 70, mood: 70, clean: 70, house: 'warm', houses: ['warm'], decor: [], lastTick: '', lastDecay: 0 },
     tasks: [
       {id:uid(), title:'读故事 15 分钟', icon:'📖', points:5, repeat:'daily',   days:[], date:''},
       {id:uid(), title:'口算练习',       icon:'✏️', points:5, repeat:'weekday', days:[], date:''},
@@ -1369,7 +1416,7 @@ const PET_ROOM_SVG = `<svg class="room-svg" viewBox="0 200 1124 1380" xmlns="htt
 </g>
 <!-- 小兔子 -->
 <g id="decorLayer"></g>
-<g id="pet" class="hit">
+<g id="pet" class="hit" data-action="pet-poke">
   <ellipse cx="560" cy="1332" rx="140" ry="22" fill="#c99a63" opacity=".28"/>
   <g id="earL" filter="url(#fuzz)">
     <path d="M500 1015 q-55 -85 -42 -140 q10 -30 36 -10 q38 42 46 140Z" fill="url(#fur)"/>
@@ -1486,7 +1533,15 @@ function viewPet(){
       '<div class="pr-pts">💰 ' + pts + '</div>' +
     '</div>' +
 
-    '<div class="room-card">' + PET_ROOM_SVG + '</div>' +
+    '<div class="room-card">' +
+      '<div class="pet-stat">' +
+        petStatRow('psH', 'h', '🥕 饱腹感', S.pet.hunger) +
+        petStatRow('psC', 'c', '🛁 清洁度', S.pet.clean) +
+      '</div>' +
+      PET_ROOM_SVG +
+      '<div class="pet-bubble" id="petBubble"></div>' +
+      '<div class="pet-fx" id="petFx"></div>' +
+    '</div>' +
 
     '<div class="pr-actions">' +
       '<button class="btn" data-action="pet-feed">🥕 喂胡萝卜<em>-10 积分</em></button>' +
@@ -1496,8 +1551,31 @@ function viewPet(){
       '<button class="btn free" data-action="pet-decor" style="grid-column:1 / -1">🎀 装饰商店<em>已拥有 ' + S.pet.decor.length + ' 件</em></button>' +
     '</div>' +
 
-    '<div class="pr-note">饱腹、心情、清洁每天会慢慢下降，记得照顾兔兔；打卡能让它长大。</div>'
+    '<div class="pr-note">饱腹、清洁、心情每过一段时间就会慢慢下降，记得照顾兔兔；点点兔兔它会转圈圈，打卡能让它长大。</div>'
   );
+}
+function petStatRow(id, cls, label, val){
+  const v = Math.round(val);
+  return '<div class="ps-row ' + cls + (v < 30 ? ' low' : '') + '" id="' + id + '">' +
+    '<span>' + label + '</span><i><b style="width:' + v + '%"></b></i><em>' + v + '</em></div>';
+}
+/* 只刷新状态条，不重绘整个页面（避免打断动画） */
+function petStatPaint(){
+  const svg = $('.room-svg');
+  if(svg){
+    [S.pet.hunger, S.pet.mood, S.pet.clean].forEach(function(v, i){
+      const el = svg.querySelector('#b' + i);
+      if(el) el.setAttribute('width', Math.max(16, 92 * v / 100));
+    });
+  }
+  [['hunger','psH'],['clean','psC']].forEach(function(p){
+    const row = $('#' + p[1]);
+    if(!row) return;
+    const v = Math.round(S.pet[p[0]]);
+    row.querySelector('b').style.width = v + '%';
+    row.querySelector('em').textContent = v;
+    row.classList.toggle('low', v < 30);
+  });
 }
 
 /* 把状态、房屋、装饰画进房间 */
@@ -1508,10 +1586,7 @@ function petPaint(){
     const g = svg.querySelector('#sc-' + h.id);
     if(g) g.classList.toggle('hide', h.id !== S.pet.house);
   });
-  [S.pet.hunger, S.pet.mood, S.pet.clean].forEach(function(v, i){
-    const el = svg.querySelector('#b' + i);
-    if(el) el.setAttribute('width', Math.max(16, 92 * v / 100));
-  });
+  petStatPaint();
   const layer = svg.querySelector('#decorLayer');
   if(!layer) return;
   while(layer.firstChild) layer.removeChild(layer.firstChild);
@@ -1535,22 +1610,101 @@ function petHop(){
   pet.classList.add('hop');
   setTimeout(function(){ pet.classList.remove('hop'); }, 620);
 }
+/* 状态随时间下降：每 4 小时饱腹 -5、清洁 -5、心情 -3；离开太久最多补算 10 天 */
+const PET_DECAY = {every: 4 * 3600 * 1000, hunger: 5, clean: 5, mood: 3, maxSteps: 60};
 function petTick(){
-  const k = today();
-  if(!S.pet.lastTick){ S.pet.lastTick = k; save(); return; }
-  let n = 0, cur = S.pet.lastTick;
-  while(cur < k && n < 10){ cur = addDays(cur, 1); n++; }
-  if(n <= 0) return;
-  S.pet.hunger = Math.max(0, S.pet.hunger - 10 * n);
-  S.pet.clean  = Math.max(0, S.pet.clean  - 10 * n);
-  S.pet.mood   = Math.max(0, S.pet.mood   - 6  * n);
-  S.pet.lastTick = k;
+  const now = Date.now();
+  if(!S.pet.lastDecay){
+    /* 旧数据：先按原来的“按天”规则补算到今天，之后改按时间计 */
+    const k = today();
+    let n = 0, cur = S.pet.lastTick || k;
+    while(cur < k && n < 10){ cur = addDays(cur, 1); n++; }
+    if(n > 0){
+      S.pet.hunger = Math.max(0, S.pet.hunger - 10 * n);
+      S.pet.clean  = Math.max(0, S.pet.clean  - 10 * n);
+      S.pet.mood   = Math.max(0, S.pet.mood   - 6  * n);
+    }
+    S.pet.lastTick = k;
+    S.pet.lastDecay = now;
+    save();
+    return true;
+  }
+  const steps = Math.floor((now - S.pet.lastDecay) / PET_DECAY.every);
+  if(steps <= 0) return false;
+  const n = Math.min(steps, PET_DECAY.maxSteps);
+  S.pet.hunger = Math.max(0, S.pet.hunger - PET_DECAY.hunger * n);
+  S.pet.clean  = Math.max(0, S.pet.clean  - PET_DECAY.clean  * n);
+  S.pet.mood   = Math.max(0, S.pet.mood   - PET_DECAY.mood   * n);
+  /* 超出补算上限时直接对齐到现在，否则保留不足 4 小时的零头 */
+  S.pet.lastDecay = steps > n ? now : S.pet.lastDecay + steps * PET_DECAY.every;
+  S.pet.lastTick = today();
   save();
+  return true;
+}
+
+/* ---------------- 兔兔互动：欢迎、转圈圈、开心 ---------------- */
+let petBubbleTimer = null;
+function petSay(text){
+  const b = $('#petBubble');
+  if(!b) return;
+  b.textContent = text;
+  b.classList.add('show');
+  clearTimeout(petBubbleTimer);
+  petBubbleTimer = setTimeout(function(){ b.classList.remove('show'); }, 2400);
+}
+function petHearts(n, list){
+  const fx = $('#petFx');
+  if(!fx) return;
+  const icons = list || ['💗','💖','✨','💕'];
+  for(let i = 0; i < n; i++){
+    const s = document.createElement('span');
+    s.textContent = icons[i % icons.length];
+    s.style.left = (38 + Math.random() * 24) + '%';
+    s.style.setProperty('--dx', Math.round(Math.random() * 120 - 60) + 'px');
+    s.style.animationDelay = (i * 0.12) + 's';
+    fx.appendChild(s);
+    setTimeout(function(){ s.remove(); }, 1600 + i * 120);
+  }
+}
+function petSpin(){
+  const pet = $('.room-svg #pet');
+  if(!pet) return;
+  pet.classList.remove('hop', 'spin');
+  void pet.getBoundingClientRect();
+  pet.classList.add('spin');
+  setTimeout(function(){ pet.classList.remove('spin'); }, 1250);
+}
+/* 开心表演：转圈圈 + 说话 + 冒爱心 */
+function petCheer(text, icons){
+  petSpin();
+  petSay(text);
+  petHearts(6, icons);
+}
+function petMoodLine(){
+  if(S.pet.hunger < 30) return '肚子咕咕叫，想吃胡萝卜 🥺';
+  if(S.pet.clean < 30)  return '身上脏脏的，想洗澎澎 🥺';
+  return '最喜欢小主人啦 💗';
+}
+function petWelcome(){
+  const name = S.profile.name || '小主人';
+  setTimeout(function(){
+    petCheer('欢迎回来，' + name + '！' + (S.pet.hunger < 30 || S.pet.clean < 30 ? '' : ' 🎉'));
+    setTimeout(function(){
+      if(view === 'pet' && (S.pet.hunger < 30 || S.pet.clean < 30)) petSay(petMoodLine());
+    }, 2600);
+  }, 250);
+}
+function petPoke(){
+  sound('pop');
+  const lines = ['转圈圈给你看～', '小主人摸摸我 🥰', petMoodLine(), '今天作业写完了吗？✏️', '和你在一起好开心！'];
+  petCheer(lines[Math.floor(Math.random() * lines.length)]);
 }
 
 const PET_ACTS = {
-  feed:{cost:10, key:'hunger', gain:20, word:'胡萝卜', tip:'兔兔吃得饱饱的 🥕'},
-  wash:{cost:10, key:'clean',  gain:20, word:'洗澡',   tip:'兔兔香喷喷的 🛁'}
+  feed:{cost:10, key:'hunger', gain:20, word:'胡萝卜', tip:'兔兔吃得饱饱的 🥕',
+        say:'谢谢小主人，胡萝卜好好吃！', icons:['🥕','💗','✨','💕']},
+  wash:{cost:10, key:'clean',  gain:20, word:'洗澡',   tip:'兔兔香喷喷的 🛁',
+        say:'洗澎澎真舒服，香香的～', icons:['🫧','💗','✨','🫧']}
 };
 function petAct(kind){
   const a = PET_ACTS[kind];
@@ -1559,8 +1713,10 @@ function petAct(kind){
   if(pts < a.cost){ toast('积分不够啦，去完成作业赚积分吧 💪'); sound('pop'); return; }
   addLedger(-a.cost, '兔兔' + a.word, 'pet');
   S.pet[a.key] = Math.min(100, S.pet[a.key] + a.gain);
+  S.pet.mood = Math.min(100, S.pet.mood + 5);
   petExp(2);
-  save(); render(); petHop();
+  save(); render();
+  petCheer(a.say, a.icons);
   floatPoints('-' + a.cost);
   sound('ding');
   toast(a.tip);
@@ -1568,7 +1724,8 @@ function petAct(kind){
 function petPlay(){
   S.pet.mood = Math.min(100, S.pet.mood + 8);
   petExp(1);
-  save(); render(); petHop();
+  save(); render();
+  petCheer('最喜欢小主人摸摸头啦 🥰');
   sound('pop');
   toast('兔兔很开心 💗');
 }
@@ -1956,9 +2113,12 @@ function renderTabs(){
 }
 
 function go(v){
+  const prev = view;
   view = v;
   window.scrollTo(0,0);
+  if(v === 'pet') petTick();
   render();
+  if(v === 'pet' && prev !== 'pet') petWelcome();
 }
 
 /* =====================================================================
@@ -2606,6 +2766,7 @@ document.addEventListener('click', function(e){
     case 'pet-feed': petAct('feed'); break;
     case 'pet-wash': petAct('wash'); break;
     case 'pet-play': petPlay(); break;
+    case 'pet-poke': petPoke(); break;
     case 'pet-house': openPetHousePanel(); break;
     case 'pet-decor': openPetDecorPanel(); break;
     case 'pet-house-pick': pickHouse(id); break;
@@ -2818,6 +2979,14 @@ function boot(){
   ui.calMonth = today().slice(0,7);
   ui.selDay = today();
   render();
+  /* 应用开着时也定时结算状态下降；切回前台时立即结算一次 */
+  setInterval(petLiveTick, 60 * 1000);
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden) petLiveTick();
+  });
+}
+function petLiveTick(){
+  if(petTick() && view === 'pet') petStatPaint();
 }
 
 boot();
