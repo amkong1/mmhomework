@@ -572,7 +572,7 @@ const AVATARS = [
 
 const ICONS = ['📖','✏️','🔢','🔤','🎹','🎻','🎨','🏃','🧹','🎒','🦷','🛁',
                '🍚','😴','🧩','🗣️','🇨🇳','🇬🇧','📝','🧮','💧','🎵','🧠','📚',
-               '🧼','👕','🌱','🏊','⚽','🎯','🖍️','📷'];
+               '🧼','👕','🌱','🏊','⚽','🎯','🖍️','📷','⏰','🛏️','🚿','🍎','🥛','🧦'];
 
 const PET_STAGES = [
   {need:0,    emoji:'🐰', name:'兔宝宝'},
@@ -662,9 +662,20 @@ function defaultShop(){
   ];
 }
 
+/* 默认的生活类任务（id 固定，方便多设备各自补齐时保持一致） */
+function defaultLifeTasks(){
+  return [
+    {id:'life-wake',  title:'按时起床',     icon:'⏰', points:3, repeat:'daily', days:[], date:'', cat:'life'},
+    {id:'life-dress', title:'自己穿衣服',   icon:'👕', points:2, repeat:'daily', days:[], date:'', cat:'life'},
+    {id:'life-brush', title:'早晚刷牙',     icon:'🦷', points:3, repeat:'daily', days:[], date:'', cat:'life'},
+    {id:'life-bed',   title:'自己整理床铺', icon:'🛏️', points:2, repeat:'daily', days:[], date:'', cat:'life'}
+  ];
+}
+
 function defaultState(){
   return {
     v: 1,
+    lifeSeed: true,
     profile: {
       name: '小宝贝',
       avatar: '🐻',
@@ -677,14 +688,14 @@ function defaultState(){
     },
     pet: { exp: 0, hunger: 70, mood: 70, clean: 70, house: 'warm', houses: ['warm'], decor: [], lastTick: '', lastDecay: 0 },
     tasks: [
-      {id:uid(), title:'读故事 15 分钟', icon:'📖', points:5, repeat:'daily',   days:[], date:''},
-      {id:uid(), title:'口算练习',       icon:'✏️', points:5, repeat:'weekday', days:[], date:''},
-      {id:uid(), title:'练琴 20 分钟',   icon:'🎹', points:6, repeat:'custom',  days:[1,3,5], date:''},
-      {id:uid(), title:'整理书包',       icon:'🎒', points:3, repeat:'daily',   days:[], date:''},
-      {id:uid(), title:'背 5 个单词',    icon:'🔤', points:4, repeat:'weekday', days:[], date:''}
-    ],
+      {id:uid(), title:'读故事 15 分钟', icon:'📖', points:5, repeat:'daily',   days:[], date:'', cat:'homework'},
+      {id:uid(), title:'口算练习',       icon:'✏️', points:5, repeat:'weekday', days:[], date:'', cat:'homework'},
+      {id:uid(), title:'练琴 20 分钟',   icon:'🎹', points:6, repeat:'custom',  days:[1,3,5], date:'', cat:'homework'},
+      {id:uid(), title:'整理书包',       icon:'🎒', points:3, repeat:'daily',   days:[], date:'', cat:'homework'},
+      {id:uid(), title:'背 5 个单词',    icon:'🔤', points:4, repeat:'weekday', days:[], date:'', cat:'homework'}
+    ].concat(defaultLifeTasks()),
     records: {},   // 'YYYY-MM-DD' -> { taskId: timestamp }
-    days: {},      // 'YYYY-MM-DD' -> { total: 当天作业数 }
+    days: {},      // 'YYYY-MM-DD' -> { total: 当天任务数 }
     ledger: [{id:uid(), ts:Date.now(), delta:20, reason:'欢迎礼物 🎁', kind:'gift'}],
     flags: {},     // 'alldone:日期' / 'box:日期'
     shop: defaultShop(),
@@ -697,11 +708,17 @@ function defaultState(){
 /* ---------------- 读写 ---------------- */
 let S;
 
+let loadSeeded = false;
 function load(){
+  loadSeeded = false;
   try{
     const raw = localStorage.getItem(KEY);
     if(!raw) return defaultState();
-    return migrate(JSON.parse(raw));
+    const o = JSON.parse(raw);
+    const s = migrate(o);
+    /* 老数据第一次升级：migrate 里补了默认的生活类任务，需要落盘并同步 */
+    if(o && !o.lifeSeed) loadSeeded = true;
+    return s;
   }catch(e){
     console.warn('读取数据失败', e);
     return defaultState();
@@ -730,6 +747,15 @@ function migrate(o){
   s.streakLog = Array.isArray(o && o.streakLog) ? o.streakLog : [];
   if(!Array.isArray(s.profile.ownedAvatars)) s.profile.ownedAvatars = ['🐻'];
   if(!Array.isArray(s.profile.ownedThemes))  s.profile.ownedThemes  = ['candy'];
+  /* 任务分类：'homework' 作业（默认），'life' 生活 */
+  s.tasks.forEach(function(t){ if(t.cat !== 'life') t.cat = 'homework'; });
+  /* 老数据第一次升级：补上默认的生活类任务（按固定 id 去重，不会重复添加） */
+  if(!(o && o.lifeSeed)){
+    defaultLifeTasks().forEach(function(lt){
+      if(!s.tasks.some(function(t){ return t.id === lt.id; })) s.tasks.push(lt);
+    });
+  }
+  s.lifeSeed = true;
   return s;
 }
 
@@ -911,15 +937,18 @@ async function syncPush(baseSha){
 
 /* 采用云端数据替换本机 */
 function adoptRemote(remote, msg){
+  const seeded = !(remote.payload.data && remote.payload.data.lifeSeed);
   S = migrate(remote.payload.data);
   SY.sha = remote.sha;
   SY.rev = Number(remote.payload.rev) || 0;
-  SY.dirty = false;
+  /* 云端是老版本数据、本机补了默认生活任务时，顺手把补齐后的数据传回云端 */
+  SY.dirty = seeded;
   SY.lastSync = Date.now();
   saveSyncMeta();
   writeLocal();
   render();
   if(msg) toast(msg);
+  if(seeded) schedulePush();
 }
 
 async function doSync(){
@@ -1868,6 +1897,27 @@ const PET_ROOM_SVG = `<svg class="room-svg" viewBox="0 200 1124 1380" xmlns="htt
 /* =====================================================================
    视图：首页
    ===================================================================== */
+function taskCardHTML(t, rec){
+  const ok = !!rec[t.id];
+  return '<button class="task' + (ok ? ' done' : '') + '" data-action="check" data-id="' + t.id + '">' +
+    '<span class="t-icon">' + (t.icon || '📘') + '</span>' +
+    '<span class="t-main">' +
+      '<span class="t-title">' + esc(t.title) + '</span>' +
+      '<span class="t-sub">' + schedText(t) + ' · +' + t.points + ' 积分' + (ok ? ' · 再点可取消' : '') + '</span>' +
+    '</span>' +
+    '<span class="t-check">' + (ok ? '✓' : '') + '</span>' +
+  '</button>';
+}
+
+/* 首页的一个任务分组（作业 / 生活），没有任务时不显示 */
+function taskSectionHTML(title, arr, rec, extra){
+  if(!arr.length) return '';
+  const d = arr.filter(function(t){ return rec[t.id]; }).length;
+  return '<div class="section-title"><h2>' + title + '</h2>' +
+      '<span class="small muted">' + d + '/' + arr.length + (extra || '') + '</span></div>' +
+    arr.map(function(t){ return taskCardHTML(t, rec); }).join('');
+}
+
 function viewHome(){
   const k = today();
   const list = tasksFor(k);
@@ -1882,6 +1932,9 @@ function viewHome(){
   const hour = new Date().getHours();
   const greet = hour < 11 ? '早上好' : hour < 14 ? '中午好' : hour < 18 ? '下午好' : '晚上好';
   const streak = computeStreak();
+  const hwList   = list.filter(function(t){ return t.cat !== 'life'; });
+  const lifeList = list.filter(function(t){ return t.cat === 'life'; });
+  const streakTxt = streak ? ' · 连续 ' + streak + ' 天' : '';
 
   return (
     '<div class="hero">' +
@@ -1903,22 +1956,10 @@ function viewHome(){
     '</div>' +
 
     (list.length ? '' :
-      '<div class="card empty">今天还没有安排作业<br><span class="small">请家长点右上角 ⚙️ 添加</span></div>') +
+      '<div class="card empty">今天还没有安排任务<br><span class="small">请家长点右上角 ⚙️ 添加</span></div>') +
 
-    '<div class="section-title"><h2>今天的作业</h2>' +
-      '<span class="small muted">' + done + '/' + list.length + (streak ? ' · 连续 ' + streak + ' 天' : '') + '</span></div>' +
-
-    list.map(function(t){
-      const ok = !!rec[t.id];
-      return '<button class="task' + (ok ? ' done' : '') + '" data-action="check" data-id="' + t.id + '">' +
-        '<span class="t-icon">' + (t.icon || '📘') + '</span>' +
-        '<span class="t-main">' +
-          '<span class="t-title">' + esc(t.title) + '</span>' +
-          '<span class="t-sub">' + schedText(t) + ' · +' + t.points + ' 积分' + (ok ? ' · 再点可取消' : '') + '</span>' +
-        '</span>' +
-        '<span class="t-check">' + (ok ? '✓' : '') + '</span>' +
-      '</button>';
-    }).join('') +
+    taskSectionHTML('今天的作业', hwList, rec, streakTxt) +
+    taskSectionHTML('生活小习惯', lifeList, rec, '') +
 
     (allDone ?
       '<div class="box-card card' + (boxOpen ? ' opened' : '') + '">' +
@@ -2113,7 +2154,7 @@ function petWelcome(){
 }
 function petPoke(){
   sound('pop');
-  const lines = ['转圈圈给你看～', '小主人摸摸我 🥰', petMoodLine(), '今天作业写完了吗？✏️', '和你在一起好开心！'];
+  const lines = ['转圈圈给你看～', '小主人摸摸我 🥰', petMoodLine(), '今天任务都完成了吗？✨', '和你在一起好开心！'];
   petCheer(lines[Math.floor(Math.random() * lines.length)]);
 }
 
@@ -2354,7 +2395,7 @@ function viewCal(){
           return '<div class="p-row">' +
             '<span class="t-icon small">' + (t ? (t.icon || '📘') : '📘') + '</span>' +
             '<div class="p-row-main">' +
-              '<div class="p-row-title">' + (t ? esc(t.title) : '已删除的作业') + '</div>' +
+              '<div class="p-row-title">' + (t ? esc(t.title) : '已删除的任务') + '</div>' +
               '<div class="small muted">' + fmtTime(x.ts) + '</div>' +
             '</div>' +
             '<span class="mini">+' + (t ? t.points : 0) + '</span>' +
@@ -2608,7 +2649,7 @@ function earnedPointsOfTask(id, k){
   return t ? Math.max(0, Number(t.points) || 0) : 0;
 }
 
-/* 取消一次打卡：删除完成记录，并扣回该作业的积分、宠物经验；
+/* 取消一次打卡：删除完成记录，并扣回该任务的积分、宠物经验；
    如果今天曾拿过「全部完成」奖励，也一并扣回并清掉标记。 */
 function uncheckTask(id){
   const k = today();
@@ -2644,7 +2685,7 @@ function uncheckTask(id){
   return true;
 }
 
-/* 首页点击作业卡片：未完成则打卡，已完成则确认后取消 */
+/* 首页点击任务卡片：未完成则打卡，已完成则确认后取消 */
 function toggleCheck(id){
   const k = today();
   const t = S.tasks.find(function(x){ return x.id === id; });
@@ -2673,7 +2714,7 @@ function openBox(){
   const list = tasksFor(k);
   const rec = S.records[k] || {};
   if(!list.length || list.some(function(t){ return !rec[t.id]; })){
-    toast('完成今天所有作业才能开盲盒哦');
+    toast('完成今天所有任务才能开盲盒哦');
     return;
   }
   S.flags['box:'+k] = true;
@@ -2805,7 +2846,7 @@ function parentPinHTML(){
 }
 
 function parentShellHTML(){
-  const tabs = [['tasks','作业'],['points','积分'],['shop','商城'],['coupons','兑换券'],['data','数据']];
+  const tabs = [['tasks','任务'],['points','积分'],['shop','商城'],['coupons','兑换券'],['data','数据']];
   return (
     '<div class="p-inner">' +
       '<div class="p-head">' +
@@ -2830,28 +2871,38 @@ function parentBody(){
   return pData();
 }
 
+function pTaskRowHTML(t){
+  return '<div class="p-row">' +
+    '<span class="t-icon small">' + (t.icon || '📘') + '</span>' +
+    '<div class="p-row-main">' +
+      '<div class="p-row-title">' + esc(t.title) + '</div>' +
+      '<div class="small muted">' + schedText(t) + ' · +' + t.points + ' 分</div>' +
+    '</div>' +
+    '<button class="mini" data-action="task-edit" data-id="' + t.id + '">编辑</button>' +
+    '<button class="mini danger" data-action="task-del" data-id="' + t.id + '">删除</button>' +
+  '</div>';
+}
+
+function pTaskGroupHTML(title, list, cat, emptyText){
+  return '<div class="card">' +
+    '<div class="row-between"><h3 style="margin:0">' + title + '</h3>' +
+      '<button class="btn small" data-action="task-new" data-cat="' + cat + '">+ 添加</button></div>' +
+    (list.length ? list.map(pTaskRowHTML).join('') : '<div class="muted small" style="padding:10px 0">' + emptyText + '</div>') +
+  '</div>';
+}
+
 function pTasks(){
   const k = today();
   const rec = S.records[k] || {};
-  const doneList = tasksFor(k).filter(function(t){ return rec[t.id]; });
+  const list = tasksFor(k);
+  const doneList = list.filter(function(t){ return rec[t.id]; });
+  const hw   = S.tasks.filter(function(t){ return t.cat !== 'life'; });
+  const life = S.tasks.filter(function(t){ return t.cat === 'life'; });
   return (
+    pTaskGroupHTML('作业清单', hw, 'homework', '还没有作业，点「添加」创建第一条') +
+    pTaskGroupHTML('生活清单', life, 'life', '还没有生活类任务，点「添加」创建第一条，比如刷牙、按时起床') +
     '<div class="card">' +
-      '<div class="row-between"><h3 style="margin:0">作业清单</h3>' +
-        '<button class="btn small" data-action="task-new">+ 添加</button></div>' +
-      (S.tasks.length ? S.tasks.map(function(t){
-        return '<div class="p-row">' +
-          '<span class="t-icon small">' + (t.icon || '📘') + '</span>' +
-          '<div class="p-row-main">' +
-            '<div class="p-row-title">' + esc(t.title) + '</div>' +
-            '<div class="small muted">' + schedText(t) + ' · +' + t.points + ' 分</div>' +
-          '</div>' +
-          '<button class="mini" data-action="task-edit" data-id="' + t.id + '">编辑</button>' +
-          '<button class="mini danger" data-action="task-del" data-id="' + t.id + '">删除</button>' +
-        '</div>';
-      }).join('') : '<div class="muted small" style="padding:10px 0">还没有作业，点「添加」创建第一条</div>') +
-    '</div>' +
-    '<div class="card">' +
-      '<h3>今天的打卡（' + doneList.length + '/' + tasksFor(k).length + '）</h3>' +
+      '<h3>今天的打卡（' + doneList.length + '/' + list.length + '）</h3>' +
       (doneList.length ? doneList.map(function(t){
         return '<div class="p-row">' +
           '<span class="t-icon small">' + (t.icon || '📘') + '</span>' +
@@ -2985,7 +3036,7 @@ function pData(){
 
     '<div class="card danger-zone">' +
       '<h3 style="color:var(--danger)">清空所有数据</h3>' +
-      '<div class="small muted" style="margin-bottom:12px">作业、积分、兑换记录会全部删除，且无法恢复。</div>' +
+      '<div class="small muted" style="margin-bottom:12px">任务、积分、兑换记录会全部删除，且无法恢复。</div>' +
       '<button class="btn danger small" data-action="reset">清空数据</button>' +
     '</div>' +
 
@@ -2993,14 +3044,20 @@ function pData(){
   );
 }
 
-/* ---------------- 家长：作业编辑 ---------------- */
-function openTaskEditor(id){
+/* ---------------- 家长：任务编辑 ---------------- */
+function openTaskEditor(id, cat){
   const t = id ? S.tasks.find(function(x){ return x.id === id; }) : null;
-  const f = t || {id:'', title:'', icon:'📘', points:5, repeat:'daily', days:[1,3,5], date:today()};
+  const f = t || {id:'', title:'', icon: cat === 'life' ? '⏰' : '📘', points:5, repeat:'daily', days:[1,3,5], date:today(), cat: cat === 'life' ? 'life' : 'homework'};
   openModal(
-    '<h3 class="m-title">' + (t ? '编辑作业' : '添加作业') + '</h3>' +
-    '<div class="field"><label>作业名称</label>' +
-      '<input class="input" id="f_title" maxlength="20" value="' + esc(f.title) + '" placeholder="例如：读故事 15 分钟"></div>' +
+    '<h3 class="m-title">' + (t ? '编辑任务' : (f.cat === 'life' ? '添加生活任务' : '添加作业')) + '</h3>' +
+    '<div class="field"><label>任务类型</label>' +
+      '<select class="input" id="f_cat">' +
+        '<option value="homework"' + (f.cat !== 'life' ? ' selected' : '') + '>作业（学习类）</option>' +
+        '<option value="life"'     + (f.cat === 'life' ? ' selected' : '') + '>生活（习惯类）</option>' +
+      '</select>' +
+    '</div>' +
+    '<div class="field"><label>任务名称</label>' +
+      '<input class="input" id="f_title" maxlength="20" value="' + esc(f.title) + '" placeholder="例如：读故事 15 分钟、刷牙"></div>' +
     '<div class="field"><label>选个图标</label>' +
       '<div class="icon-grid">' +
         ICONS.map(function(em){
@@ -3037,14 +3094,15 @@ function openTaskEditor(id){
 
 function saveTask(id){
   const title = ($('#f_title') || {}).value || '';
-  if(!title.trim()){ toast('请填写作业名称'); return; }
+  if(!title.trim()){ toast('请填写任务名称'); return; }
+  const cat    = ($('#f_cat') && $('#f_cat').value) === 'life' ? 'life' : 'homework';
   const icon   = $('#f_icon').value || '📘';
   const points = Math.max(1, Math.min(99, Number($('#f_points').value) || 1));
   const repeat = $('#f_repeat').value;
   const date   = ($('#f_date') && $('#f_date').value) || today();
   const days   = $$('#f_days .chip2.sel').map(function(b){ return Number(b.dataset.d); });
   if(repeat === 'custom' && !days.length){ toast('请至少选择一个星期'); return; }
-  const data = {title:title.trim(), icon:icon, points:points, repeat:repeat, days:days, date:date};
+  const data = {title:title.trim(), icon:icon, points:points, repeat:repeat, days:days, date:date, cat:cat};
 
   if(id){
     const t = S.tasks.find(function(x){ return x.id === id; });
@@ -3333,11 +3391,11 @@ document.addEventListener('click', function(e){
     case 'ptab': parentTab = el.dataset.k; renderParent(); break;
 
     /* 作业编辑 */
-    case 'task-new': openTaskEditor(null); break;
+    case 'task-new': openTaskEditor(null, el.dataset.cat); break;
     case 'task-edit': openTaskEditor(id); break;
     case 'task-del': {
       const t = S.tasks.find(function(x){ return x.id === id; });
-      askConfirm('删除作业「' + (t ? t.title : '') + '」？', function(){
+      askConfirm('删除任务「' + (t ? t.title : '') + '」？', function(){
         S.tasks = S.tasks.filter(function(x){ return x.id !== id; });
         save(); renderParent(); render();
         toast('已删除');
@@ -3499,6 +3557,7 @@ function pinCheck(){
    ===================================================================== */
 function boot(){
   S = load();
+  if(loadSeeded) save();   /* 老数据升级补了生活类任务：立刻落盘并同步到云端 */
   petTick();
   document.body.dataset.theme = S.profile.theme;
   ui.calMonth = today().slice(0,7);
