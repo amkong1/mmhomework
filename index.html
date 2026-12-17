@@ -860,7 +860,10 @@ async function ghGetRemote(){
   }
   let payload = null;
   try{ payload = JSON.parse(rawText); }catch(e){}
-  if(!payload || !payload.data || !Array.isArray(payload.data.tasks) || !payload.data.profile) throw syncErr('format', 0, '云端文件格式不对');
+  if(!payload || payload.app !== 'kids_homework' || !payload.data || !Array.isArray(payload.data.tasks) || !payload.data.profile){
+    /* 文件存在，但不是本应用写入的（例如手动建的占位文件、被改坏了）：payload 置空，由上层决定覆盖或提示 */
+    return {sha: d.sha, payload: null};
+  }
   return {sha: d.sha, payload: payload};
 }
 
@@ -927,6 +930,13 @@ async function doSync(){
     await syncPush(null);
     return;
   }
+  if(!remote.payload){
+    /* 云端文件存在但不是本应用写入的（手动建的占位文件、被改坏了）：用本机数据重建 */
+    SY.rev = 0;
+    await syncPush(remote.sha);
+    toast('云端文件无法识别，已用本机数据重建');
+    return;
+  }
   if(remote.sha === SY.sha){
     if(SY.dirty) await syncPush(SY.sha);
     return;
@@ -990,14 +1000,19 @@ async function syncConnect(dir){
 
     if(dir === 'up'){
       if(remote){
-        /* 云端已有数据：先让用户确认是否覆盖 */
+        /* 云端已有数据（或文件无法识别）：先让用户确认是否覆盖 */
+        const bad = !remote.payload;
         syncConnecting = false;
         SY.token = oldToken;
         pendingBind = {token: token, oldToken: oldToken};
         refreshSyncUI();
         openModal(
-          '<h3 class="m-title">云端已有数据</h3>' +
-          '<div class="small muted" style="line-height:1.7;margin-bottom:12px">确定用这台设备的数据覆盖云端吗？另一台设备之后会同步成这台的数据。</div>' +
+          '<h3 class="m-title">' + (bad ? '云端文件无法识别' : '云端已有数据') + '</h3>' +
+          '<div class="small muted" style="line-height:1.7;margin-bottom:12px">' +
+            (bad
+              ? '仓库里的 state.json 不是本应用写入的数据（可能是手动创建的占位文件）。确定用这台设备的数据覆盖它吗？'
+              : '确定用这台设备的数据覆盖云端吗？另一台设备之后会同步成这台的数据。') +
+          '</div>' +
           '<div class="m-actions">' +
             '<button class="btn ghost" data-action="sync-cancel-up">取消</button>' +
             '<button class="btn danger" data-action="sync-overwrite-yes">确定覆盖</button>' +
@@ -1022,6 +1037,14 @@ async function syncConnect(dir){
       toast('云端还没有数据，请先在另一台设备点「上传本机数据」');
       return;
     }
+    if(!remote.payload){
+      SY.token = oldToken;
+      syncConnecting = false;
+      syncError = '云端的 state.json 不是本应用写入的数据';
+      refreshSyncUI();
+      toast('云端文件无法识别，请在已有打卡数据的设备上点「上传本机数据」覆盖它');
+      return;
+    }
     SY.token = token;
     syncConnecting = false;
     adoptRemote(remote, '已从云端下载数据 ☁️');
@@ -1044,7 +1067,7 @@ async function syncPushForce(){
   try{
     const remote = await ghGetRemote();
     if(remote){
-      SY.rev = Number(remote.payload.rev) || 0;
+      SY.rev = remote.payload ? (Number(remote.payload.rev) || 0) : 0;
       await syncPush(remote.sha);
     }else{
       SY.rev = 0; SY.sha = '';
