@@ -733,15 +733,409 @@ function migrate(o){
   return s;
 }
 
-function save(){
+function writeLocal(){
   try{
     localStorage.setItem(KEY, JSON.stringify(S));
+    return true;
   }catch(e){
+    return false;
+  }
+}
+
+function save(){
+  if(!writeLocal()){
     if(!save.warned){
       save.warned = true;
       toast('⚠️ 数据保存失败，请勿使用无痕模式');
     }
   }
+  markSyncDirty();
+}
+
+/* =====================================================================
+   云端同步：把整份数据存到 GitHub 私有仓库的 state.json
+   - localStorage 仍是本地缓存，断网可用；联网后自动补传
+   - 同步配置（token、版本号、sha）单独存一个 key，不放进 S
+   - 推送时带上上次的 sha，云端被别的设备改过会返回冲突，不会静默覆盖
+   ===================================================================== */
+const SYNC_KEY      = 'kids_homework_sync_v1';
+const SYNC_OWNER    = 'amkong1';
+const SYNC_REPO     = 'mmhomework-data';
+const SYNC_PATH     = 'state.json';
+const SYNC_API      = 'https://api.github.com/repos/' + SYNC_OWNER + '/' + SYNC_REPO + '/contents/' + SYNC_PATH;
+const SYNC_REPO_API = 'https://api.github.com/repos/' + SYNC_OWNER + '/' + SYNC_REPO;
+const SYNC_POLL_MS  = 60 * 1000;
+
+let SY = loadSyncMeta();
+let syncBusy = false, syncConnecting = false, syncError = '';
+let syncPending = false, localChangeSeq = 0;
+let pushTimer = null, pendingBind = null, syncTokenDraft = '';
+
+function loadSyncMeta(){
+  const def = {token:'', sha:'', rev:0, lastSync:0, dirty:false, deviceId:''};
+  let o = {};
+  try{ o = JSON.parse(localStorage.getItem(SYNC_KEY) || '{}') || {}; }catch(e){}
+  const m = Object.assign(def, o);
+  if(!m.deviceId) m.deviceId = Math.random().toString(36).slice(2, 6);
+  return m;
+}
+function saveSyncMeta(){
+  try{ localStorage.setItem(SYNC_KEY, JSON.stringify(SY)); }catch(e){}
+}
+function syncConnected(){ return !!SY.token && !syncConnecting; }
+
+/* UTF-8 安全的 base64（数据里有中文和 emoji） */
+function b64enc(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for(let i = 0; i < bytes.length; i += 0x8000){
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
+}
+function b64dec(b64){
+  const bin = atob(String(b64).replace(/\s+/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+function syncErr(kind, status, msg){
+  const e = new Error(msg || kind);
+  e.kind = kind; e.status = status || 0;
+  return e;
+}
+function syncErrText(e){
+  if(!e) return '同步失败';
+  if(e.kind === 'network') return '网络不可用，联网后会自动重试';
+  if(e.kind === 'auth') return 'token 无效或已过期，请断开后重新连接';
+  return e.message || '同步失败';
+}
+
+async function ghReq(method, url, body){
+  const headers = {
+    'Authorization': 'Bearer ' + SY.token,
+    'Accept': 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28'
+  };
+  const opt = {method: method, headers: headers, cache: 'no-store'};
+  if(body){ headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+  let res;
+  try{ res = await fetch(url, opt); }
+  catch(e){ throw syncErr('network', 0, '网络不可用'); }
+  let data = null;
+  try{ data = await res.json(); }catch(e){}
+  if(res.status === 401) throw syncErr('auth', 401, 'token 无效或已过期');
+  return {status: res.status, ok: res.ok, data: data};
+}
+
+/* 读原始文本（文件超过 1MB 时 contents 接口不返回内容，用它兜底） */
+async function ghReqText(url){
+  const headers = {
+    'Authorization': 'Bearer ' + SY.token,
+    'Accept': 'application/vnd.github.raw+json',
+    'X-GitHub-Api-Version': '2022-11-28'
+  };
+  let res;
+  try{ res = await fetch(url, {method: 'GET', headers: headers, cache: 'no-store'}); }
+  catch(e){ throw syncErr('network', 0, '网络不可用'); }
+  if(res.status === 401) throw syncErr('auth', 401, 'token 无效或已过期');
+  if(!res.ok) throw syncErr('http', res.status, '云端返回 ' + res.status);
+  return res.text();
+}
+
+/* 读云端：返回 null 表示文件还不存在 */
+async function ghGetRemote(){
+  const r = await ghReq('GET', SYNC_API);
+  if(r.status === 404) return null;
+  if(r.status === 403) throw syncErr('forbidden', 403, '没有访问权限，请检查 token 的 Contents 权限');
+  if(!r.ok) throw syncErr('http', r.status, '云端返回 ' + r.status);
+  const d = r.data;
+  if(!d || typeof d.sha !== 'string') throw syncErr('format', 0, '云端文件无法读取');
+  let rawText;
+  if(d.encoding === 'base64' && typeof d.content === 'string' && d.content){
+    rawText = b64dec(d.content);
+  }else{
+    rawText = await ghReqText(SYNC_API);
+  }
+  let payload = null;
+  try{ payload = JSON.parse(rawText); }catch(e){}
+  if(!payload || !payload.data || !Array.isArray(payload.data.tasks) || !payload.data.profile) throw syncErr('format', 0, '云端文件格式不对');
+  return {sha: d.sha, payload: payload};
+}
+
+/* 写云端：baseSha 为 null 表示新建文件（空仓库第一次上传） */
+async function ghPutRemote(payload, baseSha){
+  const body = {
+    message: '同步 ' + SY.deviceId + ' ' + fmtTime(Date.now()),
+    content: b64enc(JSON.stringify(payload))
+  };
+  if(baseSha) body.sha = baseSha;
+  const r = await ghReq('PUT', SYNC_API, body);
+  if(r.status === 409 || r.status === 422) throw syncErr('conflict', r.status, '云端已被其他设备更新');
+  if(r.status === 403) throw syncErr('forbidden', 403, '没有写入权限，请确认 token 的 Contents 是 Read and write');
+  if(!r.ok) throw syncErr('http', r.status, '上传失败（' + r.status + '）');
+  const sha = r.data && r.data.content && r.data.content.sha;
+  if(!sha) throw syncErr('http', 0, '上传响应异常');
+  return sha;
+}
+
+function markSyncDirty(){
+  localChangeSeq++;
+  if(!syncConnected()) return;
+  SY.dirty = true;
+  saveSyncMeta();
+  schedulePush();
+  refreshSyncUI();
+}
+function schedulePush(){
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(function(){ syncNow(); }, 1500);
+}
+
+/* 把本机当前 S 推到云端（baseSha 是本地认知的云端版本） */
+async function syncPush(baseSha){
+  const seq = localChangeSeq;
+  const payload = {app:'kids_homework', rev: (Number(SY.rev) || 0) + 1, updatedAt: Date.now(), device: SY.deviceId, data: S};
+  const newSha = await ghPutRemote(payload, baseSha);
+  SY.sha = newSha;
+  SY.rev = payload.rev;
+  SY.lastSync = Date.now();
+  if(localChangeSeq === seq) SY.dirty = false;
+  saveSyncMeta();
+  if(localChangeSeq !== seq) schedulePush();   /* 上传期间又有新改动，再传一次 */
+}
+
+/* 采用云端数据替换本机 */
+function adoptRemote(remote, msg){
+  S = migrate(remote.payload.data);
+  SY.sha = remote.sha;
+  SY.rev = Number(remote.payload.rev) || 0;
+  SY.dirty = false;
+  SY.lastSync = Date.now();
+  saveSyncMeta();
+  writeLocal();
+  render();
+  if(msg) toast(msg);
+}
+
+async function doSync(){
+  const remote = await ghGetRemote();
+  if(!remote){
+    /* 云端还没有文件（例如被删了）：把本机数据传上去 */
+    SY.rev = 0; SY.sha = '';
+    await syncPush(null);
+    return;
+  }
+  if(remote.sha === SY.sha){
+    if(SY.dirty) await syncPush(SY.sha);
+    return;
+  }
+  /* 云端是这台设备没见过的版本 */
+  if(SY.dirty){
+    /* 两边都改了：以云端为准，避免覆盖另一台设备的改动 */
+    adoptRemote(remote, '另一台设备更新了数据，已切换为云端最新');
+  }else{
+    adoptRemote(remote, null);
+  }
+}
+
+async function syncNow(){
+  if(!syncConnected()) return;
+  if(syncBusy){ syncPending = true; return; }
+  syncBusy = true; syncError = '';
+  refreshSyncUI();
+  try{
+    await doSync();
+  }catch(e){
+    if(e && e.kind === 'conflict'){
+      /* 上传时云端刚被改过：拉最新一份 */
+      try{
+        const r = await ghGetRemote();
+        if(r) adoptRemote(r, '另一台设备更新了数据，已切换为云端最新');
+        else syncError = syncErrText(e);
+      }catch(e2){ syncError = syncErrText(e2); }
+    }else{
+      syncError = syncErrText(e);
+    }
+  }
+  syncBusy = false;
+  saveSyncMeta();
+  refreshSyncUI();
+  if(syncPending){
+    syncPending = false;
+    if(SY.dirty) schedulePush();
+  }
+}
+
+/* 连接云端 / 首次上传 / 首次下载 */
+async function syncConnect(dir){
+  const inp = $('#sync_token');
+  const token = (inp ? inp.value : '').trim();
+  if(!token){ toast('请先粘贴 token'); return; }
+  if(/\s/.test(token)){ toast('token 里不能有空格，请重新复制'); return; }
+  if(syncBusy || syncConnecting) return;
+  syncTokenDraft = token;
+  const oldToken = SY.token;
+  SY.token = token;
+  syncConnecting = true; syncError = '';
+  refreshSyncUI();
+  try{
+    const repo = await ghReq('GET', SYNC_REPO_API);
+    if(repo.status === 404) throw syncErr('notfound', 404, '找不到仓库 ' + SYNC_OWNER + '/' + SYNC_REPO + '，或 token 没有勾选这个仓库');
+    if(repo.status === 403) throw syncErr('forbidden', 403, '没有访问权限，请检查 token 的 Contents 权限');
+    if(!repo.ok) throw syncErr('http', repo.status, '连接失败（' + repo.status + '）');
+
+    const remote = await ghGetRemote();
+
+    if(dir === 'up'){
+      if(remote){
+        /* 云端已有数据：先让用户确认是否覆盖 */
+        syncConnecting = false;
+        SY.token = oldToken;
+        pendingBind = {token: token, oldToken: oldToken};
+        refreshSyncUI();
+        openModal(
+          '<h3 class="m-title">云端已有数据</h3>' +
+          '<div class="small muted" style="line-height:1.7;margin-bottom:12px">确定用这台设备的数据覆盖云端吗？另一台设备之后会同步成这台的数据。</div>' +
+          '<div class="m-actions">' +
+            '<button class="btn ghost" data-action="sync-cancel-up">取消</button>' +
+            '<button class="btn danger" data-action="sync-overwrite-yes">确定覆盖</button>' +
+          '</div>'
+        );
+        return;
+      }
+      SY.rev = 0; SY.sha = ''; SY.dirty = false;
+      await syncPush(null);
+      syncConnecting = false;
+      syncTokenDraft = '';
+      toast('已连接云端，本机数据已上传 ☁️');
+      refreshSyncUI();
+      return;
+    }
+
+    /* 新设备：从云端下载 */
+    if(!remote){
+      SY.token = oldToken;
+      syncConnecting = false;
+      refreshSyncUI();
+      toast('云端还没有数据，请先在另一台设备点「上传本机数据」');
+      return;
+    }
+    SY.token = token;
+    syncConnecting = false;
+    adoptRemote(remote, '已从云端下载数据 ☁️');
+    syncTokenDraft = '';
+    refreshSyncUI();
+  }catch(e){
+    SY.token = oldToken;
+    syncConnecting = false;
+    syncError = syncErrText(e);
+    refreshSyncUI();
+    toast('连接失败：' + syncError);
+  }
+}
+
+/* 用本机数据强制覆盖云端（连接时云端已有数据、用户确认后调用） */
+async function syncPushForce(){
+  if(syncBusy) return;
+  syncBusy = true; syncError = '';
+  refreshSyncUI();
+  try{
+    const remote = await ghGetRemote();
+    if(remote){
+      SY.rev = Number(remote.payload.rev) || 0;
+      await syncPush(remote.sha);
+    }else{
+      SY.rev = 0; SY.sha = '';
+      await syncPush(null);
+    }
+    SY.dirty = false; SY.lastSync = Date.now(); saveSyncMeta();
+    toast('已用本机数据覆盖云端 ☁️');
+  }catch(e){
+    syncError = syncErrText(e);
+    toast('上传失败：' + syncError);
+  }
+  syncBusy = false;
+  refreshSyncUI();
+}
+
+function syncDisconnect(){
+  clearTimeout(pushTimer);
+  SY.token = ''; SY.sha = ''; SY.rev = 0; SY.dirty = false; SY.lastSync = 0;
+  syncError = ''; syncPending = false; syncTokenDraft = '';
+  saveSyncMeta();
+  refreshSyncUI();
+  toast('已断开云端同步，本机数据保留');
+}
+
+/* ---------------- 云端同步：界面 ---------------- */
+function syncStatusLine(){
+  if(syncBusy) return '🔄 正在同步…';
+  if(syncError) return '⚠️ ' + esc(syncError) + (SY.dirty ? ' · 本机有改动待上传' : '');
+  if(navigator.onLine === false && SY.dirty) return '📴 离线中，联网后会自动上传';
+  if(SY.dirty) return '📤 本机有新的改动，马上上传…';
+  return '✅ 已同步' + (SY.lastSync ? ' · ' + fmtTime(SY.lastSync) : '');
+}
+
+function syncCardHTML(){
+  if(!syncConnected()){
+    return (
+      '<div class="card" id="sync_card">' +
+        '<h3>☁️ 云端同步</h3>' +
+        '<div class="small muted" style="line-height:1.7;margin-bottom:10px">' +
+          '把数据同步到私有仓库 <b>' + SYNC_OWNER + '/' + SYNC_REPO + '</b>，手机和平板共用一份数据，自动同步。' +
+          '在 GitHub 生成 token 后粘贴到下面（只保存在这台设备上）。' +
+        '</div>' +
+        '<div class="field"><input class="input" id="sync_token" type="password" placeholder="github_pat_..." autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(syncTokenDraft) + '"></div>' +
+        '<div class="m-actions" style="margin-top:0">' +
+          '<button class="btn small" data-action="sync-up">☁️ 上传本机数据（第一台设备）</button>' +
+        '</div>' +
+        '<div class="m-actions">' +
+          '<button class="btn ghost small" data-action="sync-down">⬇️ 下载云端数据（新设备）</button>' +
+        '</div>' +
+        '<div class="small muted" style="line-height:1.6">' +
+          (syncConnecting ? '🔄 正在连接…' : (syncError ? '⚠️ ' + esc(syncError) : '已经有打卡数据的设备选「上传」；手机等新设备选「下载」。')) +
+        '</div>' +
+      '</div>'
+    );
+  }
+  return (
+    '<div class="card" id="sync_card">' +
+      '<h3>☁️ 云端同步</h3>' +
+      '<div class="small" style="line-height:1.8;margin-bottom:10px">' +
+        '<div>' + syncStatusLine() + '</div>' +
+        '<div class="muted">仓库：' + SYNC_OWNER + '/' + SYNC_REPO + ' · 设备 ' + esc(SY.deviceId) + '</div>' +
+      '</div>' +
+      '<div class="m-actions" style="margin-top:0">' +
+        '<button class="btn small" data-action="sync-now">立即同步</button>' +
+        '<button class="btn ghost small" data-action="sync-disconnect">断开云端</button>' +
+      '</div>' +
+    '</div>'
+  );
+}
+
+/* 只重绘同步卡片，不影响页面其他部分；正在输入 token 时不打断 */
+function refreshSyncUI(){
+  const el = $('#sync_card');
+  if(!el) return;
+  const ae = document.activeElement;
+  if(ae && ae.id === 'sync_token') return;
+  el.outerHTML = syncCardHTML();
+}
+
+function initSync(){
+  window.addEventListener('online', function(){ if(syncConnected()) syncNow(); });
+  window.addEventListener('offline', function(){ refreshSyncUI(); });
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden && syncConnected()) syncNow();
+  });
+  setInterval(function(){
+    if(document.hidden || !syncConnected() || syncBusy) return;
+    if(navigator.onLine === false) return;
+    syncNow();
+  }, SYNC_POLL_MS);
+  if(syncConnected()) setTimeout(function(){ syncNow(); }, 800);
 }
 
 /* ---------------- 业务计算 ---------------- */
@@ -2537,7 +2931,7 @@ function pData(){
     '<div class="card">' +
       '<h3>备份与恢复</h3>' +
       '<div class="small muted" style="line-height:1.7;margin-bottom:12px">' +
-        '所有数据只保存在这台设备的浏览器里。换设备、清理浏览器缓存前，请先导出一份备份。' +
+        '数据先保存在这台设备的浏览器里，开启下面的「云端同步」后会自动备份到自己的私有仓库。换设备、清理浏览器缓存前，建议先导出一份备份。' +
       '</div>' +
       '<div class="m-actions" style="margin-top:0">' +
         '<button class="btn" data-action="export">导出备份</button>' +
@@ -2550,6 +2944,8 @@ function pData(){
       '<div class="small muted" style="margin-top:10px">上次备份：' +
         (S.lastExport ? fmtTime(S.lastExport) : '还没有备份过') + '</div>' +
     '</div>' +
+
+    syncCardHTML() +
 
     '<div class="card">' +
       '<h3>孩子名字</h3>' +
@@ -2570,7 +2966,7 @@ function pData(){
       '<button class="btn danger small" data-action="reset">清空数据</button>' +
     '</div>' +
 
-    '<div class="small muted" style="text-align:center;padding:8px 0 24px">作业打卡小达人 · 本地存储版</div>'
+    '<div class="small muted" style="text-align:center;padding:8px 0 24px">作业打卡小达人 · 本地存储 + 云端同步</div>'
   );
 }
 
@@ -2972,6 +3368,28 @@ document.addEventListener('click', function(e){
       break;
     }
     case 'reset': resetAll(); break;
+
+    /* 云端同步 */
+    case 'sync-up': syncConnect('up'); break;
+    case 'sync-down': syncConnect('down'); break;
+    case 'sync-now': syncNow(); break;
+    case 'sync-disconnect': {
+      askConfirm('断开云端同步？本机数据和云端数据都会保留', function(){ syncDisconnect(); });
+      break;
+    }
+    case 'sync-overwrite-yes': {
+      const b = pendingBind;
+      pendingBind = null;
+      closeModal();
+      if(b){ SY.token = b.token; saveSyncMeta(); syncPushForce(); }
+      break;
+    }
+    case 'sync-cancel-up': {
+      pendingBind = null;
+      closeModal();
+      refreshSyncUI();
+      break;
+    }
     case 'save-name': {
       const v = ($('#child_name').value || '').trim();
       if(!v){ toast('名字不能为空'); break; }
@@ -3068,6 +3486,7 @@ function boot(){
   document.addEventListener('visibilitychange', function(){
     if(!document.hidden) petLiveTick();
   });
+  initSync();
 }
 function petLiveTick(){
   if(petTick() && view === 'pet') petStatPaint();
