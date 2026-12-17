@@ -800,7 +800,7 @@ function petStage(exp){
 }
 function petExp(n){
   const before = petStage(S.pet.exp).idx;
-  S.pet.exp += n;
+  S.pet.exp = Math.max(0, S.pet.exp + n);
   const after = petStage(S.pet.exp);
   save();
   if(after.idx > before){
@@ -1497,7 +1497,7 @@ function viewHome(){
         '<span class="t-icon">' + (t.icon || '📘') + '</span>' +
         '<span class="t-main">' +
           '<span class="t-title">' + esc(t.title) + '</span>' +
-          '<span class="t-sub">' + schedText(t) + ' · +' + t.points + ' 积分</span>' +
+          '<span class="t-sub">' + schedText(t) + ' · +' + t.points + ' 积分' + (ok ? ' · 再点可取消' : '') + '</span>' +
         '</span>' +
         '<span class="t-check">' + (ok ? '✓' : '') + '</span>' +
       '</button>';
@@ -2010,8 +2010,10 @@ function viewMe(){
       '</div>' +
     '</div>' +
 
-    '<div class="card">' +
-      '<h3>我的宠物</h3>' +
+    '<div class="card" data-action="pet-tap" role="button" aria-label="进入兔兔小屋" style="cursor:pointer">' +
+      '<div class="row-between"><h3 style="margin:0">我的宠物</h3>' +
+        '<span class="small muted">去小屋 ›</span></div>' +
+      '<div style="height:10px"></div>' +
       '<div style="display:flex;align-items:center;gap:14px">' +
         '<div style="font-size:44px">' + st.emoji + '</div>' +
         '<div style="flex:1;min-width:0">' +
@@ -2020,7 +2022,7 @@ function viewMe(){
           '<div class="progress" style="background:var(--soft)"><span style="width:' + petPct + '%;background:linear-gradient(90deg,var(--primary),var(--accent))"></span></div>' +
         '</div>' +
       '</div>' +
-      '<div class="small muted" style="margin-top:10px">每次打卡宠物都会得到经验，慢慢就会长大。</div>' +
+      '<div class="small muted" style="margin-top:10px">每次打卡宠物都会得到经验，慢慢就会长大。点这里去兔兔小屋看看它吧～</div>' +
     '</div>' +
 
     '<div class="card">' +
@@ -2134,7 +2136,7 @@ function checkIn(id){
   if(!S.days[k]) S.days[k] = {total: tasksFor(k).length};
   r[id] = Date.now();
 
-  addLedger(t.points, '完成「' + t.title + '」', 'task', {taskId:id, date:k});
+  addLedger(t.points, '完成「' + t.title + '」', 'task', {taskId:id, date:k, exp:6});
   petExp(6);
   checkMilestone();
   save();
@@ -2144,7 +2146,7 @@ function checkIn(id){
 
   if(all && !S.flags['alldone:'+k]){
     S.flags['alldone:'+k] = true;
-    addLedger(3, '今日任务全部完成 🎉', 'alldone');
+    addLedger(3, '今日任务全部完成 🎉', 'alldone', {date:k, exp:10});
     petExp(10);
     save();
   }
@@ -2160,6 +2162,92 @@ function checkIn(id){
       toast('全部完成！额外奖励 3 积分，盲盒已解锁 🎁');
     }, 420);
   }
+}
+
+/* 找到某条积分流水的日期（兼容旧数据里没有 date 字段的记录） */
+function entryDay(e){
+  return e.date || (e.ts ? dateKey(new Date(e.ts)) : '');
+}
+/* 找到某类尚未被取消的流水记录（被取消的记录带 refId，取消记录带 reversal） */
+function activeLedgerEntry(kind, match){
+  const reversed = {};
+  S.ledger.forEach(function(e){ if(e.refId) reversed[e.refId] = true; });
+  for(let i = S.ledger.length - 1; i >= 0; i--){
+    const e = S.ledger[i];
+    if(e.kind !== kind || e.reversal || e.refId || reversed[e.id]) continue;
+    if(match(e)) return e;
+  }
+  return null;
+}
+function taskEntryFor(id, k){
+  return activeLedgerEntry('task', function(e){
+    return e.taskId === id && entryDay(e) === k;
+  });
+}
+function earnedPointsOfTask(id, k){
+  const e = taskEntryFor(id, k);
+  if(e) return Math.max(0, Number(e.delta) || 0);
+  const t = S.tasks.find(function(x){ return x.id === id; });
+  return t ? Math.max(0, Number(t.points) || 0) : 0;
+}
+
+/* 取消一次打卡：删除完成记录，并扣回该作业的积分、宠物经验；
+   如果今天曾拿过「全部完成」奖励，也一并扣回并清掉标记。 */
+function uncheckTask(id){
+  const k = today();
+  const r = S.records[k];
+  if(!r || !r[id]) return false;
+  const t = S.tasks.find(function(x){ return x.id === id; });
+  const title = t ? t.title : '';
+
+  const te = taskEntryFor(id, k);
+  const backPts = te ? (Number(te.delta) || 0) : (t ? Number(t.points) || 0 : 0);
+  const backExp = te ? (typeof te.exp === 'number' ? te.exp : 6) : 6;
+
+  delete r[id];
+
+  const extra = {taskId:id, date:k, exp:-backExp, reversal:true};
+  if(te) extra.refId = te.id;
+  addLedger(-backPts, '取消打卡「' + title + '」', 'uncheck', extra);
+  petExp(-backExp);
+
+  if(S.flags['alldone:'+k]){
+    delete S.flags['alldone:'+k];
+    const ae = activeLedgerEntry('alldone', function(e){ return entryDay(e) === k; });
+    const bonus = ae ? (Number(ae.delta) || 0) : 3;
+    const aexp  = ae ? (typeof ae.exp === 'number' ? ae.exp : 10) : 10;
+    const aextra = {date:k, exp:-aexp, reversal:true};
+    if(ae) aextra.refId = ae.id;
+    addLedger(-bonus, '取消今日全部完成奖励', 'alldone', aextra);
+    petExp(-aexp);
+  }
+
+  save();
+  render(); renderParent();
+  return true;
+}
+
+/* 首页点击作业卡片：未完成则打卡，已完成则确认后取消 */
+function toggleCheck(id){
+  const k = today();
+  const t = S.tasks.find(function(x){ return x.id === id; });
+  if(!t) return;
+  const r = S.records[k] || {};
+  if(!r[id]){ checkIn(id); return; }
+
+  const pts = earnedPointsOfTask(id, k);
+  askConfirm('取消完成「' + t.title + '」？' + (pts > 0 ? '将扣回 ' + pts + ' 积分' : '将取消完成状态'), function(){
+    const before = getPoints();
+    if(!uncheckTask(id)) return;
+    const diff = getPoints() - before;
+    sound('pop');
+    if(diff < 0){
+      floatPoints(String(diff));
+      toast('已取消完成，扣回 ' + (-diff) + ' 积分');
+    }else{
+      toast('已取消完成');
+    }
+  });
 }
 
 function openBox(){
@@ -2632,14 +2720,10 @@ function saveShopItem(id){
    家长：积分 / 删除 / 兑换券
    ===================================================================== */
 function revoke(taskId){
-  const k = today();
-  const r = S.records[k] || {};
-  if(!r[taskId]) return;
-  const t = S.tasks.find(function(x){ return x.id === taskId; });
-  delete r[taskId];
-  addLedger(-(t ? t.points : 0), '撤销打卡「' + (t ? t.title : '') + '」', 'revoke');
-  save(); render(); renderParent();
-  toast('已撤销，积分已扣回');
+  const before = getPoints();
+  if(!uncheckTask(taskId)) return;
+  const diff = getPoints() - before;
+  toast('已撤销' + (diff < 0 ? '，扣回 ' + (-diff) + ' 积分' : ''));
 }
 
 function adjustPoints(sign){
@@ -2759,7 +2843,7 @@ document.addEventListener('click', function(e){
   switch(a){
     case 'tab': go(el.dataset.v); break;
 
-    case 'check': checkIn(id); break;
+    case 'check': toggleCheck(id); break;
     case 'box': openBox(); break;
     case 'pet-tap': sound('pop'); go('pet'); break;
 
