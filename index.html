@@ -3348,6 +3348,13 @@ function openOvTempEditor(){
         '<option value="life">生活（习惯类）</option>' +
       '</select>' +
     '</div>' +
+    '<div class="field" id="t_subject_wrap"><label>科目</label>' +
+      '<select class="input" id="t_subject">' +
+        SUBJECTS.map(function(s){
+          return '<option value="' + s + '"' + (s === '其他' ? ' selected' : '') + '>' + s + '</option>';
+        }).join('') +
+      '</select>' +
+    '</div>' +
     '<div class="field"><label>任务名称</label>' +
       '<input class="input" id="t_title" maxlength="20" value="" placeholder="例如：带作业本、准备美术工具"></div>' +
     '<div class="field"><label>选个图标</label>' +
@@ -3373,9 +3380,11 @@ function ovTempSave(){
   const cat    = ($('#t_cat') && $('#t_cat').value) === 'life' ? 'life' : 'homework';
   const icon   = ($('#t_icon') || {}).value || '📘';
   const points = Math.max(1, Math.min(99, Number(($('#t_points') || {}).value) || 1));
+  const sv     = ($('#t_subject') && $('#t_subject').value) || '其他';
+  const subject = cat === 'homework' ? (SUBJECTS.indexOf(sv) >= 0 ? sv : '其他') : '';
   const k = ui.ovDay || today();
   const ov = ensureOv(k);
-  ov.temp.push({id:'tmp-' + uid(), title:title, icon:icon, points:points, cat:cat});
+  ov.temp.push({id:'tmp-' + uid(), title:title, icon:icon, points:points, cat:cat, subject:subject});
   save(); closeModal(); renderParent(); render();
   toast('已添加，仅 ' + cnShort(k) + ' 生效');
 }
@@ -4508,6 +4517,10 @@ document.addEventListener('change', function(e){
   }
   if(e.target.id === 'f_cat'){
     const sw = $('#f_subject_wrap');
+    if(sw) sw.hidden = e.target.value === 'life';
+  }
+  if(e.target.id === 't_cat'){
+    const sw = $('#t_subject_wrap');
     if(sw) sw.hidden = e.target.value === 'life';
   }
   if(e.target.id === 'sh_type'){
