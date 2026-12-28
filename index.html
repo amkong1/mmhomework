@@ -162,6 +162,72 @@ body[data-theme="princess"]{
 .hero .progress>span{background:#fff}
 .hero-foot{display:flex;justify-content:space-between;gap:10px;font-size:12px;opacity:.92;margin-top:9px}
 .hero-foot span{white-space:nowrap}
+.task.ro{cursor:default}
+.task.ro:active{transform:none}
+
+/* ============ 一周日期条 ============ */
+.daystrip{padding:10px 10px 12px;margin-bottom:12px}
+.ds-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ds-head .icon-btn{width:32px;height:32px;font-size:16px}
+.ds-range{font-size:13px;font-weight:800;color:var(--muted)}
+.ds-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.day-cell{
+  position:relative;border:0;background:var(--soft);border-radius:14px;padding:7px 2px 6px;
+  display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--ink);cursor:pointer;
+  font-family:inherit;min-width:0;
+}
+.day-cell .dc-wd{font-size:11px;font-weight:700;color:var(--muted)}
+.day-cell .dc-num{font-size:17px;font-weight:900;line-height:1.15}
+.day-cell .dc-prog{font-size:10px;color:var(--muted)}
+.day-cell.today{box-shadow:inset 0 0 0 2px var(--primary)}
+.day-cell.sel{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff}
+.day-cell.sel .dc-wd,.day-cell.sel .dc-num,.day-cell.sel .dc-prog{color:#fff}
+.day-cell.future .dc-num{opacity:.6}
+.dc-dot{position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--accent-2);box-shadow:0 0 0 1.5px var(--card)}
+.day-cell.sel .dc-dot{box-shadow:0 0 0 1.5px var(--primary)}
+
+/* ============ 家长：按日期临时调整 ============ */
+.ov-tag{
+  display:inline-block;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;
+  background:var(--soft);color:var(--muted);margin-left:6px;vertical-align:1px;
+}
+.ov-tag.extra{background:rgba(89,196,255,.2);color:var(--accent)}
+.ov-tag.temp{background:rgba(255,217,61,.28);color:#a8770a}
+.ov-tag.gone{background:rgba(239,75,107,.14);color:var(--danger)}
+.p-row.ov-gone .p-row-title{text-decoration:line-through;opacity:.55}
+.ov-row-off{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--soft)}
+.ov-row-off:last-child{border-bottom:0}
+.ov-removed{margin-top:6px;padding-top:4px;border-top:1px dashed var(--line)}
+.ov-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ov-warn{font-size:12px;color:var(--muted);line-height:1.7;margin-top:8px}
+.ov-day-nav{display:flex;align-items:center;gap:8px}
+.ov-day-nav .input{flex:1;min-width:0;padding:10px 12px;font-size:15px}
+
+/* ============ 家长：数据看板 ============ */
+.dash-stats{margin-top:0}
+.dash-stats .stat{padding:10px 6px}
+.dash-stats .stat b{font-size:18px}
+.dash-chips{display:flex;gap:8px;margin-bottom:12px}
+.dash-chips .chip{padding:8px 14px;font-size:13px}
+.dash-note{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.6}
+.db-row{display:flex;align-items:center;gap:8px;padding:5px 0}
+.db-lbl{flex:0 0 92px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.db-track{flex:1;height:10px;border-radius:999px;background:var(--soft);overflow:hidden}
+.db-track>span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--primary),var(--accent))}
+.db-track>span.good{background:var(--good)}
+.db-track>span.warn{background:#ffb020}
+.db-val{flex:0 0 auto;min-width:58px;text-align:right;font-size:12px;color:var(--muted);white-space:nowrap}
+.dc-scroll{display:flex;align-items:flex-end;gap:4px;overflow-x:auto;padding:6px 2px 2px;scrollbar-width:thin}
+.dc-col{flex:1 0 16px;min-width:16px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.dc-bar{width:100%;max-width:26px;height:78px;border-radius:8px;background:var(--soft);display:flex;align-items:flex-end;overflow:hidden}
+.dc-bar>span{display:block;width:100%;border-radius:8px;background:linear-gradient(180deg,var(--accent),var(--primary));min-height:2px}
+.dc-bar>span.full{background:var(--good)}
+.dc-bar>span.none{background:transparent;min-height:0}
+.dc-lbl{font-size:10px;color:var(--muted);line-height:1.1;text-align:center}
+.dc-col.today .dc-lbl{color:var(--primary);font-weight:800}
+.dash-alert{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.6;padding:4px 0}
+.dash-alert + .dash-alert{border-top:1px solid var(--soft);margin-top:4px;padding-top:8px}
+.dash-empty{font-size:12px;color:var(--muted);padding:6px 0}
 
 .task{
   display:flex;align-items:center;gap:12px;width:100%;border:0;text-align:left;
@@ -696,6 +762,7 @@ function defaultState(){
     ].concat(defaultLifeTasks()),
     records: {},   // 'YYYY-MM-DD' -> { taskId: timestamp }
     days: {},      // 'YYYY-MM-DD' -> { total: 当天任务数 }
+    overrides: {}, // 'YYYY-MM-DD' -> { remove:[任务库id], extra:[任务库id], temp:[当天临时任务] }
     ledger: [{id:uid(), ts:Date.now(), delta:20, reason:'欢迎礼物 🎁', kind:'gift'}],
     flags: {},     // 'alldone:日期' / 'box:日期'
     shop: defaultShop(),
@@ -755,6 +822,17 @@ function migrate(o){
       if(!s.tasks.some(function(t){ return t.id === lt.id; })) s.tasks.push(lt);
     });
   }
+  /* 按天临时调整：只保留最近 60 天，更早的自动清理（不影响打卡记录和积分流水） */
+  s.overrides = (o && o.overrides && typeof o.overrides === 'object' && !Array.isArray(o.overrides)) ? o.overrides : {};
+  const ovCut = addDays(today(), -60);
+  Object.keys(s.overrides).forEach(function(k){
+    const ov = s.overrides[k];
+    if(!ov || typeof ov !== 'object' || k < ovCut){ delete s.overrides[k]; return; }
+    ov.remove = Array.isArray(ov.remove) ? ov.remove : [];
+    ov.extra  = Array.isArray(ov.extra)  ? ov.extra  : [];
+    ov.temp   = Array.isArray(ov.temp)   ? ov.temp   : [];
+    if(!ov.remove.length && !ov.extra.length && !ov.temp.length) delete s.overrides[k];
+  });
   s.lifeSeed = true;
   return s;
 }
@@ -1201,15 +1279,92 @@ function addLedger(delta, reason, kind='other', extra){
   S.ledger.push(Object.assign({id:uid(), ts:Date.now(), delta, reason, kind}, extra||{}));
   save();
 }
-function tasksFor(key){
+/* 任务库里的任务按重复规则是否属于某一天（不含按天调整） */
+function isDefaultOn(t, key){
   const wd = parseKey(key).getDay();
-  return S.tasks.filter(t=>{
-    if(t.repeat === 'daily')   return true;
-    if(t.repeat === 'weekday') return wd >= 1 && wd <= 5;
-    if(t.repeat === 'custom')  return (t.days||[]).includes(wd);
-    if(t.repeat === 'once')    return t.date === key;
-    return false;
+  if(t.repeat === 'daily')   return true;
+  if(t.repeat === 'weekday') return wd >= 1 && wd <= 5;
+  if(t.repeat === 'custom')  return (t.days||[]).includes(wd);
+  if(t.repeat === 'once')    return t.date === key;
+  return false;
+}
+function baseTasksFor(key){
+  return S.tasks.filter(function(t){ return isDefaultOn(t, key); });
+}
+function emptyOv(){ return {remove:[], extra:[], temp:[]}; }
+function ovOf(key){
+  const o = S.overrides && S.overrides[key];
+  if(!o) return null;
+  return {remove:o.remove||[], extra:o.extra||[], temp:o.temp||[]};
+}
+function ensureOv(key){
+  if(!S.overrides) S.overrides = {};
+  if(!S.overrides[key]) S.overrides[key] = emptyOv();
+  return S.overrides[key];
+}
+function cleanOv(key){
+  const o = S.overrides && S.overrides[key];
+  if(!o) return;
+  if(!(o.remove && o.remove.length) && !(o.extra && o.extra.length) && !(o.temp && o.temp.length)){
+    delete S.overrides[key];
+  }
+}
+function hasOv(key){
+  const o = ovOf(key);
+  return !!(o && (o.remove.length || o.extra.length || o.temp.length));
+}
+/* 查找任务：先找任务库，再找各天的临时任务 */
+function findTask(id){
+  const t = S.tasks.find(function(x){ return x.id === id; });
+  if(t) return t;
+  const ov = S.overrides || {};
+  const keys = Object.keys(ov);
+  for(let i=0;i<keys.length;i++){
+    const arr = ov[keys[i]] && ov[keys[i]].temp;
+    if(!Array.isArray(arr)) continue;
+    const hit = arr.find(function(x){ return x && x.id === id; });
+    if(hit) return hit;
+  }
+  return null;
+}
+/* 某天的最终任务，带来源：default 默认 / extra 额外加入 / temp 临时 */
+function tasksForDay(key){
+  const o = ovOf(key) || emptyOv();
+  const out = [], seen = {};
+  baseTasksFor(key).forEach(function(t){
+    if(o.remove.indexOf(t.id) >= 0) return;
+    out.push({t:t, src:'default'}); seen[t.id] = true;
   });
+  o.extra.forEach(function(id){
+    if(seen[id] || o.remove.indexOf(id) >= 0) return;
+    const t = S.tasks.find(function(x){ return x.id === id; });
+    if(!t) return;
+    out.push({t:t, src:'extra'}); seen[id] = true;
+  });
+  o.temp.forEach(function(t){
+    if(!t || !t.id || seen[t.id]) return;
+    out.push({t:t, src:'temp'}); seen[t.id] = true;
+  });
+  return out;
+}
+function tasksFor(key){
+  return tasksForDay(key).map(function(x){ return x.t; });
+}
+/* 任务库里删掉任务时，顺手清掉各天调整里对它的引用 */
+function purgeTaskFromOverrides(id){
+  const ov = S.overrides || {};
+  Object.keys(ov).forEach(function(k){
+    const o = ov[k];
+    if(!o) return;
+    o.remove = (o.remove||[]).filter(function(x){ return x !== id; });
+    o.extra  = (o.extra||[]).filter(function(x){ return x !== id; });
+    cleanOv(k);
+  });
+}
+/* 一周从周一开始 */
+function mondayOf(k){
+  const d = parseKey(k);
+  return addDays(k, -((d.getDay()+6)%7));
 }
 function schedText(t){
   if(t.repeat === 'daily')   return '每天';
@@ -1897,51 +2052,94 @@ const PET_ROOM_SVG = `<svg class="room-svg" viewBox="0 200 1124 1380" xmlns="htt
 /* =====================================================================
    视图：首页
    ===================================================================== */
-function taskCardHTML(t, rec){
+function taskCardHTML(t, rec, src, readonly){
   const ok = !!rec[t.id];
-  return '<button class="task' + (ok ? ' done' : '') + '" data-action="check" data-id="' + t.id + '">' +
+  let sub = (src === 'extra' ? '当天额外加入' : src === 'temp' ? '仅这天' : schedText(t)) +
+    ' · +' + t.points + ' 积分';
+  if(readonly) sub += ' · 仅查看';
+  else if(ok) sub += ' · 再点可取消';
+  return '<button class="task' + (ok ? ' done' : '') + (readonly ? ' ro' : '') + '" data-action="check" data-id="' + t.id + '">' +
     '<span class="t-icon">' + (t.icon || '📘') + '</span>' +
     '<span class="t-main">' +
       '<span class="t-title">' + esc(t.title) + '</span>' +
-      '<span class="t-sub">' + schedText(t) + ' · +' + t.points + ' 积分' + (ok ? ' · 再点可取消' : '') + '</span>' +
+      '<span class="t-sub">' + esc(sub) + '</span>' +
     '</span>' +
     '<span class="t-check">' + (ok ? '✓' : '') + '</span>' +
   '</button>';
 }
 
 /* 首页的一个任务分组（作业 / 生活），没有任务时不显示 */
-function taskSectionHTML(title, arr, rec, extra){
+function taskSectionHTML(title, arr, rec, extra, readonly){
   if(!arr.length) return '';
-  const d = arr.filter(function(t){ return rec[t.id]; }).length;
+  const d = arr.filter(function(x){ return rec[x.t.id]; }).length;
   return '<div class="section-title"><h2>' + title + '</h2>' +
       '<span class="small muted">' + d + '/' + arr.length + (extra || '') + '</span></div>' +
-    arr.map(function(t){ return taskCardHTML(t, rec); }).join('');
+    arr.map(function(x){ return taskCardHTML(x.t, rec, x.src, readonly); }).join('');
 }
 
+/* 首页顶部一周日期条：周一 ~ 周日，默认选中今天，可左右翻周 */
+function weekStripHTML(){
+  const tk = today();
+  const sel = ui.homeDay || tk;
+  const mon = mondayOf(sel);
+  const wd = ['一','二','三','四','五','六','日'];
+  let cells = '';
+  for(let i=0;i<7;i++){
+    const k = addDays(mon, i);
+    const list = tasksFor(k);
+    const rec = S.records[k] || {};
+    const d = list.filter(function(t){ return rec[t.id]; }).length;
+    const cls = 'day-cell' + (k === sel ? ' sel' : '') + (k === tk ? ' today' : '') + (k > tk ? ' future' : '');
+    cells += '<button class="' + cls + '" data-action="home-day" data-k="' + k + '">' +
+      '<span class="dc-wd">' + (k === tk ? '今天' : wd[i]) + '</span>' +
+      '<span class="dc-num">' + parseKey(k).getDate() + '</span>' +
+      '<span class="dc-prog">' + (list.length ? d + '/' + list.length : '—') + '</span>' +
+      (hasOv(k) ? '<span class="dc-dot" title="有临时调整"></span>' : '') +
+    '</button>';
+  }
+  const thisMon = mondayOf(tk);
+  return '<div class="daystrip card">' +
+    '<div class="ds-head">' +
+      '<button class="icon-btn" data-action="home-week" data-n="-7" aria-label="上一周">‹</button>' +
+      '<span class="ds-range">' + (mon === thisMon ? '本周' : cnShort(mon) + ' - ' + cnShort(addDays(mon,6))) + '</span>' +
+      '<button class="icon-btn" data-action="home-week" data-n="7" aria-label="下一周">›</button>' +
+    '</div>' +
+    '<div class="ds-days">' + cells + '</div>' +
+  '</div>';
+}
+function cnShort(k){ const d = parseKey(k); return (d.getMonth()+1) + '/' + d.getDate(); }
+
 function viewHome(){
-  const k = today();
-  const list = tasksFor(k);
+  const tk = today();
+  const k = ui.homeDay || tk;
+  const isToday = k === tk;
+  const isPast = k < tk;
+  const list = tasksForDay(k);
   const rec = S.records[k] || {};
-  const done = list.filter(t=>rec[t.id]).length;
+  const done = list.filter(function(x){ return rec[x.t.id]; }).length;
   const pct = list.length ? Math.round(done/list.length*100) : 0;
   const st = petStage(S.pet.exp);
-  const nx = PET_STAGES[st.idx+1];
-  const petPct = nx ? Math.min(100, Math.round((S.pet.exp - st.need) / (nx.need - st.need) * 100)) : 100;
-  const boxOpen = !!S.flags['box:'+k];
+  const boxOpen = !!S.flags['box:'+tk];
   const allDone = list.length > 0 && done === list.length;
   const hour = new Date().getHours();
   const greet = hour < 11 ? '早上好' : hour < 14 ? '中午好' : hour < 18 ? '下午好' : '晚上好';
   const streak = computeStreak();
-  const hwList   = list.filter(function(t){ return t.cat !== 'life'; });
-  const lifeList = list.filter(function(t){ return t.cat === 'life'; });
-  const streakTxt = streak ? ' · 连续 ' + streak + ' 天' : '';
+  const hwList   = list.filter(function(x){ return x.t.cat !== 'life'; });
+  const lifeList = list.filter(function(x){ return x.t.cat === 'life'; });
+  const streakTxt = (isToday && streak) ? ' · 连续 ' + streak + ' 天' : '';
+  const readonly = !isToday;
+  const dayWord = isToday ? '今日' : (parseKey(k).getMonth()+1) + '月' + parseKey(k).getDate() + '日';
+  const emptyTxt = isPast ? '这天没有安排任务'
+                  : isToday ? '今天还没有安排任务<br><span class="small">请家长点右上角 ⚙️ 添加</span>'
+                  : '这天还没有安排任务';
 
   return (
+    weekStripHTML() +
     '<div class="hero">' +
       '<div class="hero-row">' +
         '<div>' +
-          '<div class="hero-title">' + greet + '，' + esc(S.profile.name) + '！</div>' +
-          '<div class="hero-date">' + cnDate(k) + '</div>' +
+          '<div class="hero-title">' + (isToday ? greet + '，' + esc(S.profile.name) + '！' : esc(S.profile.name) + '的' + (isPast ? '打卡记录' : '任务计划')) + '</div>' +
+          '<div class="hero-date">' + cnDate(k) + (isToday ? '' : (isPast ? ' · 仅查看' : ' · 预览')) + '</div>' +
         '</div>' +
         '<button class="pet" data-action="pet-tap" aria-label="宠物">' +
           '<span>' + st.emoji + '</span>' +
@@ -1950,18 +2148,17 @@ function viewHome(){
       '</div>' +
       '<div class="progress"><span style="width:' + pct + '%"></span></div>' +
       '<div class="hero-foot">' +
-        '<span>今日进度 ' + done + '/' + list.length + '</span>' +
+        '<span>' + dayWord + '进度 ' + done + '/' + list.length + '</span>' +
         '<span>' + st.name + ' · 经验 ' + S.pet.exp + '</span>' +
       '</div>' +
     '</div>' +
 
-    (list.length ? '' :
-      '<div class="card empty">今天还没有安排任务<br><span class="small">请家长点右上角 ⚙️ 添加</span></div>') +
+    (list.length ? '' : '<div class="card empty">' + emptyTxt + '</div>') +
 
-    taskSectionHTML('今天的作业', hwList, rec, streakTxt) +
-    taskSectionHTML('生活小习惯', lifeList, rec, '') +
+    taskSectionHTML(isToday ? '今天的作业' : dayWord + '的作业', hwList, rec, streakTxt, readonly) +
+    taskSectionHTML(isToday ? '生活小习惯' : '生活小习惯', lifeList, rec, '', readonly) +
 
-    (allDone ?
+    (isToday && allDone ?
       '<div class="box-card card' + (boxOpen ? ' opened' : '') + '">' +
         '<div class="box-emoji">' + (boxOpen ? '🎉' : '🎁') + '</div>' +
         '<div class="box-txt">' +
@@ -1971,7 +2168,9 @@ function viewHome(){
         (boxOpen ? '' : '<button class="btn small" data-action="box">开启</button>') +
       '</div>' : '') +
 
-    '<div class="tip-strip">' + (streak >= 3 ? '🔥 连续打卡 ' + streak + ' 天，继续保持！' : '每天打卡，兔兔就会长大一点点 🐰') + '</div>'
+    (isPast ? '<div class="tip-strip">过去的日子只能查看。需要补打卡请家长在家长模式 →「任务」里操作</div>'
+            : isToday ? '<div class="tip-strip">' + (streak >= 3 ? '🔥 连续打卡 ' + streak + ' 天，继续保持！' : '每天打卡，兔兔就会长大一点点 🐰') + '</div>'
+            : '<div class="tip-strip">这是之后的计划，到那天再来打卡吧</div>')
   );
 }
 
@@ -2002,8 +2201,8 @@ function viewPet(){
     '</div>' +
 
     '<div class="pr-actions">' +
-      '<button class="btn" data-action="pet-feed">🥕 喂胡萝卜<em>-10 积分</em></button>' +
-      '<button class="btn" data-action="pet-wash">🛁 洗澡<em>-10 积分</em></button>' +
+      '<button class="btn" data-action="pet-feed">🥕 喂胡萝卜<em>-5 积分</em></button>' +
+      '<button class="btn" data-action="pet-wash">🛁 洗澡<em>-5 积分</em></button>' +
       '<button class="btn free" data-action="pet-play">💗 摸摸头<em>免费</em></button>' +
       '<button class="btn free" data-action="pet-house">🏠 房屋主题<em>已拥有 ' + S.pet.houses.length + '/' + PET_HOUSES.length + '</em></button>' +
       '<button class="btn free" data-action="pet-decor" style="grid-column:1 / -1">🎀 装饰商店<em>已拥有 ' + S.pet.decor.length + ' 件</em></button>' +
@@ -2102,6 +2301,38 @@ function petTick(){
 
 /* ---------------- 兔兔互动：欢迎、转圈圈、开心 ---------------- */
 let petBubbleTimer = null;
+/* 兔兔说话：用浏览器自带的语音合成把气泡文字读出来（不联网、不加载外部资源） */
+/* 挑一个尽量可爱、偏女声 / 童声的中文语音（不同设备自带的语音不一样） */
+function pickPetVoice(voices){
+  const zh = voices.filter(function(v){ return /^(zh|cmn)/i.test(v.lang || ''); });
+  if(!zh.length) return null;
+  const nice = /ting|婷婷|xiaoxiao|晓晓|xiaoyi|晓伊|meijia|美佳|yaoyao|瑶瑶|xiaohan|晓涵|female|女/i;
+  return zh.find(function(v){ return nice.test(v.name || '') && /zh[-_]CN|zh[-_]Hans/i.test(v.lang || ''); }) ||
+         zh.find(function(v){ return nice.test(v.name || ''); }) ||
+         zh.find(function(v){ return /zh[-_]CN|zh[-_]Hans/i.test(v.lang || ''); }) ||
+         zh[0];
+}
+function speakPet(text){
+  try{
+    if(!S || !S.profile.soundOn) return;
+    if(typeof window === 'undefined' || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return;
+    const clean = String(text || '')
+      .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '')
+      .replace(/\s+/g, ' ').trim();
+    if(!clean) return;
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = 'zh-CN';
+    u.rate = 1.3;     /* 语速快一点，听起来更活泼 */
+    u.pitch = 1.75;   /* 音调调高，接近小朋友 / 小兔子的声音 */
+    u.volume = 1;
+    const voices = synth.getVoices ? synth.getVoices() : [];
+    const v = pickPetVoice(voices);
+    if(v) u.voice = v;
+    synth.speak(u);
+  }catch(e){}
+}
 function petSay(text){
   const b = $('#petBubble');
   if(!b) return;
@@ -2109,6 +2340,7 @@ function petSay(text){
   b.classList.add('show');
   clearTimeout(petBubbleTimer);
   petBubbleTimer = setTimeout(function(){ b.classList.remove('show'); }, 2400);
+  speakPet(text);
 }
 function petHearts(n, list){
   const fx = $('#petFx');
@@ -2159,9 +2391,9 @@ function petPoke(){
 }
 
 const PET_ACTS = {
-  feed:{cost:10, key:'hunger', gain:20, word:'胡萝卜', tip:'兔兔吃得饱饱的 🥕',
+  feed:{cost:5, key:'hunger', gain:20, word:'胡萝卜', tip:'兔兔吃得饱饱的 🥕',
         say:'谢谢小主人，胡萝卜好好吃！', icons:['🥕','💗','✨','💕']},
-  wash:{cost:10, key:'clean',  gain:20, word:'洗澡',   tip:'兔兔香喷喷的 🛁',
+  wash:{cost:5, key:'clean',  gain:20, word:'洗澡',   tip:'兔兔香喷喷的 🛁',
         say:'洗澎澎真舒服，香香的～', icons:['🫧','💗','✨','🫧']}
 };
 function petAct(kind){
@@ -2361,7 +2593,7 @@ function viewCal(){
   const dk = ui.selDay;
   const dRec = S.records[dk] || {};
   const items = Object.keys(dRec).map(function(tid){
-    return {task: S.tasks.find(function(t){return t.id===tid;}), ts: dRec[tid]};
+    return {task: findTask(tid), ts: dRec[tid]};
   });
   const dayEntries = S.ledger.filter(function(e){
     return dateKey(new Date(e.ts)) === dk;
@@ -2521,7 +2753,10 @@ let view = 'home';
 const ui = {
   shopCat: 'all',
   calMonth: today().slice(0,7),
-  selDay: today()
+  selDay: today(),
+  homeDay: today(),   // 打卡页当前选中的日期（默认今天）
+  ovDay: today(),     // 家长端「按日期临时调整」选中的日期
+  dashRange: '7'      // 看板时间范围：'7' / '30' / 'all'
 };
 let parentOpen = false, parentAuthed = false, pinBuf = '', parentTab = 'tasks';
 
@@ -2584,17 +2819,19 @@ function go(v){
 /* =====================================================================
    打卡逻辑
    ===================================================================== */
-function checkIn(id){
-  const k = today();
-  const t = S.tasks.find(function(x){ return x.id === id; });
+/* k 可以是今天，也可以是家长给孩子补打卡的过去某一天 */
+function checkIn(id, k){
+  k = k || today();
+  const t = findTask(id);
   if(!t) return;
   const r = S.records[k] || (S.records[k] = {});
-  if(r[id]){ toast('这项今天已经打过卡啦 ✅'); return; }
+  if(r[id]){ toast(k === today() ? '这项今天已经打过卡啦 ✅' : '这天这项已经打过卡啦 ✅'); return; }
 
   if(!S.days[k]) S.days[k] = {total: tasksFor(k).length};
   r[id] = Date.now();
 
-  addLedger(t.points, '完成「' + t.title + '」', 'task', {taskId:id, date:k, exp:6});
+  const past = k < today();
+  addLedger(t.points, (past ? '补打卡「' : '完成「') + t.title + '」', 'task', {taskId:id, date:k, exp:6});
   petExp(6);
   checkMilestone();
   save();
@@ -2604,7 +2841,7 @@ function checkIn(id){
 
   if(all && !S.flags['alldone:'+k]){
     S.flags['alldone:'+k] = true;
-    addLedger(3, '今日任务全部完成 🎉', 'alldone', {date:k, exp:10});
+    addLedger(3, (past ? '补打卡：任务全部完成 🎉' : '今日任务全部完成 🎉'), 'alldone', {date:k, exp:10});
     petExp(10);
     save();
   }
@@ -2620,6 +2857,7 @@ function checkIn(id){
       toast('全部完成！额外奖励 3 积分，盲盒已解锁 🎁');
     }, 420);
   }
+  renderParent();
 }
 
 /* 找到某条积分流水的日期（兼容旧数据里没有 date 字段的记录） */
@@ -2645,17 +2883,17 @@ function taskEntryFor(id, k){
 function earnedPointsOfTask(id, k){
   const e = taskEntryFor(id, k);
   if(e) return Math.max(0, Number(e.delta) || 0);
-  const t = S.tasks.find(function(x){ return x.id === id; });
+  const t = findTask(id);
   return t ? Math.max(0, Number(t.points) || 0) : 0;
 }
 
 /* 取消一次打卡：删除完成记录，并扣回该任务的积分、宠物经验；
-   如果今天曾拿过「全部完成」奖励，也一并扣回并清掉标记。 */
-function uncheckTask(id){
-  const k = today();
+   如果这天曾拿过「全部完成」奖励，也一并扣回并清掉标记。 */
+function uncheckTask(id, k){
+  k = k || today();
   const r = S.records[k];
   if(!r || !r[id]) return false;
-  const t = S.tasks.find(function(x){ return x.id === id; });
+  const t = findTask(id);
   const title = t ? t.title : '';
 
   const te = taskEntryFor(id, k);
@@ -2685,13 +2923,18 @@ function uncheckTask(id){
   return true;
 }
 
-/* 首页点击任务卡片：未完成则打卡，已完成则确认后取消 */
+/* 首页点击任务卡片：只能操作今天；未完成则打卡，已完成则确认后取消 */
 function toggleCheck(id){
   const k = today();
-  const t = S.tasks.find(function(x){ return x.id === id; });
+  const day = ui.homeDay || k;
+  if(day !== k){
+    toast(day < k ? '过去的日期只能查看，需要补打卡请家长在家长模式里操作' : '还没到这一天，先看看计划吧');
+    return;
+  }
+  const t = findTask(id);
   if(!t) return;
   const r = S.records[k] || {};
-  if(!r[id]){ checkIn(id); return; }
+  if(!r[id]){ checkIn(id, k); return; }
 
   const pts = earnedPointsOfTask(id, k);
   askConfirm('取消完成「' + t.title + '」？' + (pts > 0 ? '将扣回 ' + pts + ' 积分' : '将取消完成状态'), function(){
@@ -2846,7 +3089,7 @@ function parentPinHTML(){
 }
 
 function parentShellHTML(){
-  const tabs = [['tasks','任务'],['points','积分'],['shop','商城'],['coupons','兑换券'],['data','数据']];
+  const tabs = [['tasks','任务'],['points','积分'],['dash','看板'],['shop','商城'],['coupons','兑换券'],['data','数据']];
   return (
     '<div class="p-inner">' +
       '<div class="p-head">' +
@@ -2866,6 +3109,7 @@ function parentShellHTML(){
 function parentBody(){
   if(parentTab === 'tasks')   return pTasks();
   if(parentTab === 'points')  return pPoints();
+  if(parentTab === 'dash')    return pDash();
   if(parentTab === 'shop')    return pShop();
   if(parentTab === 'coupons') return pCoupons();
   return pData();
@@ -2891,16 +3135,492 @@ function pTaskGroupHTML(title, list, cat, emptyText){
   '</div>';
 }
 
+/* ---- 按日期临时调整 ---- */
+function ovDayLabel(k){
+  const tk = today();
+  return cnDate(k) + (k === tk ? '（今天）' : k < tk ? '（过去）' : '（未来）');
+}
+
+/* 调整某天之后：如果剩下的任务都已打完、还没领过「全部完成」奖励，就立即补发（不追溯已领过的） */
+function settleAllDone(k){
+  const list = tasksFor(k);
+  const rec = S.records[k] || {};
+  if(!list.length) return false;
+  if(!list.every(function(t){ return rec[t.id]; })) return false;
+  if(S.flags['alldone:'+k]) return false;
+  S.flags['alldone:'+k] = true;
+  addLedger(3, (k < today() ? '补打卡：任务全部完成 🎉' : '今日任务全部完成 🎉'), 'alldone', {date:k, exp:10});
+  petExp(10);
+  save();
+  return true;
+}
+
+function ovTaskRowHTML(x, k){
+  const t = x.t;
+  const ok = !!(S.records[k] && S.records[k][t.id]);
+  const tag = x.src === 'extra' ? '<span class="ov-tag extra">额外加入</span>'
+            : x.src === 'temp'  ? '<span class="ov-tag temp">仅这天</span>'
+            : '<span class="ov-tag">默认</span>';
+  const btn = x.src === 'temp'
+    ? '<button class="mini danger" data-action="ov-temp-del" data-id="' + t.id + '">删除</button>'
+    : '<button class="mini danger" data-action="ov-remove" data-id="' + t.id + '" data-src="' + x.src + '">当天移除</button>';
+  const canCheck = k <= today();
+  const chk = !canCheck ? ''
+    : ok ? '<button class="mini" data-action="ov-uncheck" data-id="' + t.id + '">撤销打卡</button>'
+         : '<button class="mini" data-action="ov-check" data-id="' + t.id + '">补打卡</button>';
+  return '<div class="p-row">' +
+    '<span class="t-icon small">' + (t.icon || '📘') + '</span>' +
+    '<div class="p-row-main">' +
+      '<div class="p-row-title">' + esc(t.title) + tag + '</div>' +
+      '<div class="small muted">+' + t.points + ' 分 · ' + (t.cat === 'life' ? '生活' : '作业') +
+        (ok ? ' · <span style="color:var(--good);font-weight:700">已打卡</span>' : '') + '</div>' +
+    '</div>' +
+    chk + btn +
+  '</div>';
+}
+
+function pOvCard(){
+  const tk = today();
+  const k = ui.ovDay || tk;
+  const ov = ovOf(k) || emptyOv();
+  const finalList = tasksForDay(k);
+  const finalIds = {};
+  finalList.forEach(function(x){ finalIds[x.t.id] = true; });
+
+  /* 被移除了、但按默认规则本应在这天的任务 */
+  const removed = [];
+  baseTasksFor(k).forEach(function(t){
+    if(ov.remove.indexOf(t.id) >= 0) removed.push(t);
+  });
+
+  const removedHTML = removed.map(function(t){
+    const ok = !!(S.records[k] && S.records[k][t.id]);
+    return '<div class="ov-row-off">' +
+      '<span class="t-icon small" style="opacity:.5">' + (t.icon || '📘') + '</span>' +
+      '<div class="p-row-main">' +
+        '<div class="p-row-title" style="text-decoration:line-through;opacity:.6">' + esc(t.title) + '</div>' +
+        '<div class="small muted">+' + t.points + ' 分' + (ok ? ' · <span style="color:var(--good);font-weight:700">已打卡</span>' : '') + '</div>' +
+      '</div>' +
+      (ok && k <= today() ? '<button class="mini" data-action="ov-uncheck" data-id="' + t.id + '">撤销打卡</button>' : '') +
+      '<button class="mini" data-action="ov-restore" data-id="' + t.id + '">恢复</button>' +
+    '</div>';
+  }).join('');
+
+  const canPick = S.tasks.some(function(t){ return !finalIds[t.id]; });
+
+  return '<div class="card">' +
+    '<div class="row-between"><h3 style="margin:0">按日期临时调整</h3>' +
+      (hasOv(k) ? '<button class="mini danger" data-action="ov-reset" data-k="' + k + '">恢复默认</button>' : '') +
+    '</div>' +
+    '<div class="ov-day-nav">' +
+      '<button class="icon-btn" data-action="ov-shift" data-n="-1" aria-label="前一天">‹</button>' +
+      '<input class="input" type="date" id="ov_day" value="' + k + '">' +
+      '<button class="icon-btn" data-action="ov-shift" data-n="1" aria-label="后一天">›</button>' +
+      '<button class="mini" data-action="ov-today">今天</button>' +
+    '</div>' +
+    '<div class="small muted" style="margin:8px 0 2px">' + ovDayLabel(k) + ' · 共 ' + finalList.length + ' 项' +
+      (hasOv(k) ? ' · <b style="color:var(--primary)">有临时调整（只对这天生效）</b>' : '') + '</div>' +
+    (finalList.length ? finalList.map(function(x){ return ovTaskRowHTML(x, k); }).join('')
+                      : '<div class="muted small" style="padding:8px 0">这天暂时没有任务</div>') +
+    (removed.length ? '<div class="ov-removed"><div class="small muted" style="margin-bottom:2px">这天已移除</div>' + removedHTML + '</div>' : '') +
+    '<div class="ov-tools">' +
+      (canPick ? '<button class="btn small" data-action="ov-add-lib">+ 从任务库加入</button>' : '') +
+      '<button class="btn small ghost" data-action="ov-add-temp">+ 新建临时任务</button>' +
+    '</div>' +
+    '<div class="ov-warn">只改动选中的这一天，任务库和别的日期都不变；没被移除的默认任务以后在任务库里改了，这天会跟着变。' +
+      '已打过的卡和积分不会被追溯。</div>' +
+  '</div>';
+}
+
+/* 从任务库挑一个平时不在这天的任务加入 */
+function openOvPick(){
+  const k = ui.ovDay || today();
+  const finalIds = {};
+  tasksForDay(k).forEach(function(x){ finalIds[x.t.id] = true; });
+  const pool = S.tasks.filter(function(t){ return !finalIds[t.id]; });
+  openModal(
+    '<h3 class="m-title">从任务库加入（' + cnShort(k) + '）</h3>' +
+    (pool.length ? pool.map(function(t){
+      const on = isDefaultOn(t, k);
+      return '<div class="p-row">' +
+        '<span class="t-icon small">' + (t.icon || '📘') + '</span>' +
+        '<div class="p-row-main">' +
+          '<div class="p-row-title">' + esc(t.title) + '</div>' +
+          '<div class="small muted">' + schedText(t) + ' · +' + t.points + ' 分 · ' + (t.cat === 'life' ? '生活' : '作业') +
+            (on ? ' · 已被移除，重新加入' : '') + '</div>' +
+        '</div>' +
+        '<button class="mini" data-action="ov-add-lib-do" data-id="' + t.id + '">加入</button>' +
+      '</div>';
+    }).join('') : '<div class="muted small" style="padding:8px 0">任务库里的任务都已经在这天了</div>') +
+    '<div class="m-actions">' +
+      '<button class="btn ghost" data-action="close">关闭</button>' +
+    '</div>'
+  );
+}
+
+/* 新建只属于这一天的临时任务 */
+function openOvTempEditor(){
+  const f = {id:'', title:'', icon:'📘', points:5, cat:'homework'};
+  openModal(
+    '<h3 class="m-title">新建临时任务（' + cnShort(ui.ovDay || today()) + '）</h3>' +
+    '<div class="field"><label>任务类型</label>' +
+      '<select class="input" id="t_cat">' +
+        '<option value="homework" selected>作业（学习类）</option>' +
+        '<option value="life">生活（习惯类）</option>' +
+      '</select>' +
+    '</div>' +
+    '<div class="field"><label>任务名称</label>' +
+      '<input class="input" id="t_title" maxlength="20" value="" placeholder="例如：带作业本、准备美术工具"></div>' +
+    '<div class="field"><label>选个图标</label>' +
+      '<div class="icon-grid">' +
+        ICONS.map(function(em){
+          return '<button class="icon-opt' + (em === f.icon ? ' sel' : '') + '" data-action="t-icon-pick" data-em="' + em + '">' + em + '</button>';
+        }).join('') +
+      '</div>' +
+      '<input type="hidden" id="t_icon" value="' + f.icon + '">' +
+    '</div>' +
+    '<div class="field"><label>完成奖励积分</label>' +
+      '<input class="input" id="t_points" type="number" min="1" max="99" inputmode="numeric" value="' + f.points + '"></div>' +
+    '<div class="m-actions">' +
+      '<button class="btn ghost" data-action="close">取消</button>' +
+      '<button class="btn" data-action="ov-temp-save">保存</button>' +
+    '</div>'
+  );
+}
+
+function ovTempSave(){
+  const title = (($('#t_title') || {}).value || '').trim();
+  if(!title){ toast('请填写任务名称'); return; }
+  const cat    = ($('#t_cat') && $('#t_cat').value) === 'life' ? 'life' : 'homework';
+  const icon   = ($('#t_icon') || {}).value || '📘';
+  const points = Math.max(1, Math.min(99, Number(($('#t_points') || {}).value) || 1));
+  const k = ui.ovDay || today();
+  const ov = ensureOv(k);
+  ov.temp.push({id:'tmp-' + uid(), title:title, icon:icon, points:points, cat:cat});
+  save(); closeModal(); renderParent(); render();
+  toast('已添加，仅 ' + cnShort(k) + ' 生效');
+}
+
+/* 某天的任务有变化后统一收尾 */
+function afterOvChange(k, msg){
+  cleanOv(k);
+  if(S.days[k]) S.days[k].total = tasksFor(k).length;
+  const bonus = settleAllDone(k);
+  save(); renderParent(); render();
+  toast(msg || '已调整');
+  if(bonus) setTimeout(function(){ sound('win'); toast('调整后任务已全部完成，补发 3 积分 🎉'); }, 900);
+}
+
+/* =====================================================================
+   家长：数据看板
+   ===================================================================== */
+function dashDays(){
+  const tk = today();
+  const r = ui.dashRange || '7';
+  if(r === '7' || r === '30'){
+    const n = Number(r), out = [];
+    for(let i=n-1;i>=0;i--) out.push(addDays(tk, -i));
+    return out;
+  }
+  /* 全部：从最早有打卡记录 / 积分流水的日期开始 */
+  let start = tk;
+  Object.keys(S.records || {}).forEach(function(k){ if(k < start) start = k; });
+  (S.ledger || []).forEach(function(e){
+    const d = entryDay(e);
+    if(d && d < start) start = d;
+  });
+  const out = [];
+  let k = start, guard = 0;
+  while(k <= tk && guard < 2000){ out.push(k); k = addDays(k, 1); guard++; }
+  return out.length ? out : [tk];
+}
+function dashDayStat(k){
+  const rec = S.records[k] || {};
+  const done = Object.keys(rec).length;
+  let total = (S.days[k] && S.days[k].total) || tasksFor(k).length;
+  if(done > total) total = done;
+  return {done: done, total: total, pct: total > 0 ? Math.min(100, Math.round(done / total * 100)) : 0};
+}
+function dashAvg(days){
+  let d = 0, t = 0;
+  days.forEach(function(k){
+    const s = dashDayStat(k);
+    if(s.total > 0){ d += s.done; t += s.total; }
+  });
+  return t > 0 ? Math.round(d / t * 100) : 0;
+}
+function dashBarRow(label, val, max, right, cls){
+  const w = max > 0 ? Math.max(0, Math.min(100, Math.round(val / max * 100))) : 0;
+  return '<div class="db-row">' +
+    '<div class="db-lbl">' + esc(label) + '</div>' +
+    '<div class="db-track"><span class="' + (cls || '') + '" style="width:' + w + '%"></span></div>' +
+    '<div class="db-val">' + right + '</div>' +
+  '</div>';
+}
+function dashLedger(days){
+  const set = {};
+  days.forEach(function(k){ set[k] = true; });
+  const inc = {}, exp = {};
+  const incNames = {task:'打卡得分', alldone:'全部完成奖励', streak:'连续打卡奖励', box:'盲盒奖励', manual:'家长加分', gift:'礼物/其他', other:'其他'};
+  const expNames = {shop:'商城兑换', pet:'兔兔照顾', manual:'家长扣分', uncheck:'取消打卡扣回', alldone:'取消全部完成扣回', other:'其他'};
+  S.ledger.forEach(function(e){
+    const d = entryDay(e);
+    if(!d || !set[d]) return;
+    const v = Number(e.delta) || 0;
+    if(!v) return;
+    if(v > 0){
+      const key = incNames[e.kind] || '其他';
+      inc[key] = (inc[key] || 0) + v;
+    }else{
+      const key = expNames[e.kind] || '其他';
+      exp[key] = (exp[key] || 0) + (-v);
+    }
+  });
+  return {inc: inc, exp: exp};
+}
+function dashTaskStats(days){
+  const map = {};
+  days.forEach(function(k){
+    const rec = S.records[k] || {};
+    tasksFor(k).forEach(function(t){
+      const m = map[t.id] || (map[t.id] = {t:t, exp:0, done:0, pts:0});
+      m.t = t; m.exp++;
+      if(rec[t.id]) m.done++;
+    });
+  });
+  /* 积分按流水累计（只算没有被撤销的打卡记录） */
+  const set = {};
+  days.forEach(function(k){ set[k] = true; });
+  const reversed = {};
+  S.ledger.forEach(function(e){ if(e.refId) reversed[e.refId] = true; });
+  S.ledger.forEach(function(e){
+    if(e.kind !== 'task' || e.reversal || e.refId || reversed[e.id]) return;
+    const d = entryDay(e);
+    if(!d || !set[d]) return;
+    const m = map[e.taskId];
+    if(m) m.pts += Math.max(0, Number(e.delta) || 0);
+  });
+  const arr = Object.keys(map).map(function(k){ return map[k]; });
+  arr.forEach(function(m){ m.pct = m.exp ? Math.round(m.done / m.exp * 100) : 0; });
+  arr.sort(function(a,b){ return b.pct - a.pct || b.done - a.done || String(a.t.title).localeCompare(String(b.t.title)); });
+  return arr;
+}
+function dashAlerts(){
+  const tk = today();
+  const out = [];
+  let any = false;
+  for(let i=0;i<3;i++){
+    const k = addDays(tk, -i);
+    if(Object.keys(S.records[k] || {}).length){ any = true; break; }
+  }
+  if(!any) out.push('最近 3 天还没有打卡记录，记得提醒孩子哦');
+  const last5 = [];
+  for(let i=5;i>=1;i--) last5.push(addDays(tk, -i));
+  S.tasks.forEach(function(t){
+    let sched = 0, done = 0;
+    last5.forEach(function(k){
+      const inDay = tasksFor(k).some(function(x){ return x.id === t.id; });
+      if(!inDay) return;
+      sched++;
+      if(S.records[k] && S.records[k][t.id]) done++;
+    });
+    if(sched >= 3 && done === 0) out.push('「' + t.title + '」最近 5 天一次都没完成');
+  });
+  return out;
+}
+
+function pDash(){
+  const tk = today();
+  const range = ui.dashRange || '7';
+  const days = dashDays();
+  const days7 = [], days30 = [];
+  for(let i=6;i>=0;i--) days7.push(addDays(tk, -i));
+  for(let i=29;i>=0;i--) days30.push(addDays(tk, -i));
+
+  /* 概览 */
+  const checkDays = Object.keys(S.records || {}).filter(function(k){
+    return Object.keys(S.records[k] || {}).length > 0;
+  }).length;
+  const doneTotal = Object.keys(S.records || {}).reduce(function(a,k){
+    return a + Object.keys(S.records[k] || {}).length;
+  }, 0);
+  const totalIn = S.ledger.filter(function(e){ return e.delta > 0; }).reduce(function(a,e){ return a + e.delta; }, 0);
+  const totalOut = S.ledger.filter(function(e){ return e.delta < 0; }).reduce(function(a,e){ return a - e.delta; }, 0);
+  const avg7 = dashAvg(days7), avg30 = dashAvg(days30);
+
+  const statCells = [
+    ['💰', getPoints(), '当前积分'],
+    ['📈', totalIn, '累计获得'],
+    ['🛍️', totalOut, '累计花费'],
+    ['🔥', computeStreak() + ' 天', '连续打卡'],
+    ['📅', checkDays + ' 天', '打卡天数'],
+    ['✅', doneTotal, '完成任务'],
+    ['7天', avg7 + '%', '近 7 天完成率'],
+    ['30天', avg30 + '%', '近 30 天完成率']
+  ].map(function(x){
+    return '<div class="stat"><b>' + x[1] + '</b><span>' + x[2] + '</span></div>';
+  }).join('');
+
+  /* 时间范围切换 */
+  const ranges = [['7','近 7 天'],['30','近 30 天'],['all','全部']];
+  const rangeChips = '<div class="dash-chips">' + ranges.map(function(r){
+    return '<button class="chip' + (range === r[0] ? ' sel' : '') + '" data-action="dash-range" data-r="' + r[0] + '">' + r[1] + '</button>';
+  }).join('') + '</div>';
+
+  /* 每日完成情况（最多显示最近 30 天） */
+  const chartDays = days.slice(-30);
+  const dcHtml = chartDays.map(function(k){
+    const s = dashDayStat(k);
+    const cls = s.total === 0 || s.done === 0 ? 'none' : (s.done >= s.total ? 'full' : '');
+    const h = s.total > 0 ? s.pct : 0;
+    const d = parseKey(k);
+    const label = (d.getDate() === 1 || k === chartDays[0]) ? (d.getMonth()+1) + '/' + d.getDate() : String(d.getDate());
+    const tip = cnDate(k) + '：' + s.done + '/' + s.total + (s.total ? '（' + s.pct + '%）' : ' 没有任务');
+    return '<div class="dc-col' + (k === tk ? ' today' : '') + '" title="' + esc(tip) + '">' +
+      '<div class="dc-bar"><span class="' + cls + '" style="height:' + h + '%"></span></div>' +
+      '<div class="dc-lbl">' + label + '</div>' +
+    '</div>';
+  }).join('');
+  const chartNote = days.length > chartDays.length ? '<div class="dash-note">时间范围较长，这里只显示最近 30 天。</div>' : '';
+
+  /* 星期表现 */
+  const wdSum = [0,0,0,0,0,0,0], wdTot = [0,0,0,0,0,0,0];
+  days.forEach(function(k){
+    const s = dashDayStat(k);
+    if(!s.total) return;
+    const wd = parseKey(k).getDay();
+    wdSum[wd] += s.done; wdTot[wd] += s.total;
+  });
+  const wdOrder = [1,2,3,4,5,6,0];
+  const wdRows = wdOrder.map(function(wd){
+    const pct = wdTot[wd] > 0 ? Math.round(wdSum[wd] / wdTot[wd] * 100) : 0;
+    const cls = wdTot[wd] === 0 ? '' : pct >= 80 ? 'good' : pct < 50 ? 'warn' : '';
+    return dashBarRow(WEEK[wd], pct, 100, wdTot[wd] > 0 ? pct + '%' : '—', cls);
+  }).join('');
+
+  /* 任务完成排行 */
+  const taskStats = dashTaskStats(days);
+  const best = taskStats.length ? taskStats[0] : null;
+  const worst = taskStats.length > 1 ? taskStats[taskStats.length - 1] : null;
+  const taskRows = taskStats.length ? taskStats.map(function(m){
+    const tag = (best && m === best && best.pct > 0 ? '<span class="ov-tag extra">完成率最高</span>' : '') +
+                (worst && m === worst && worst.pct < 100 ? '<span class="ov-tag gone">最常没完成</span>' : '');
+    return '<div class="p-row" style="align-items:flex-start">' +
+      '<span class="t-icon small">' + (m.t.icon || '📘') + '</span>' +
+      '<div class="p-row-main">' +
+        '<div class="p-row-title">' + esc(m.t.title) + tag + '</div>' +
+        '<div class="small muted">完成 ' + m.done + '/' + m.exp + ' 次 · 完成率 ' + m.pct + '% · +' + m.pts + ' 分</div>' +
+        '<div class="db-track" style="margin-top:5px"><span class="' + (m.pct >= 80 ? 'good' : m.pct < 50 ? 'warn' : '') + '" style="width:' + m.pct + '%"></span></div>' +
+      '</div>' +
+    '</div>';
+  }).join('') : '<div class="dash-empty">这段时间还没有安排任务</div>';
+
+  /* 积分收支 */
+  const led = dashLedger(days);
+  function sumObj(o){ return Object.keys(o).reduce(function(a,k){ return a + o[k]; }, 0); }
+  const incTotal = sumObj(led.inc), expTotal = sumObj(led.exp);
+  function ledgerRows(o, total, emptyTxt){
+    const keys = Object.keys(o).sort(function(a,b){ return o[b] - o[a]; });
+    if(!keys.length) return '<div class="dash-empty">' + emptyTxt + '</div>';
+    return keys.map(function(k){
+      return dashBarRow(k, o[k], Math.max(total, 1), o[k] + ' 分', 'good');
+    }).join('');
+  }
+  function ledgerRowsExp(o, total, emptyTxt){
+    const keys = Object.keys(o).sort(function(a,b){ return o[b] - o[a]; });
+    if(!keys.length) return '<div class="dash-empty">' + emptyTxt + '</div>';
+    return keys.map(function(k){
+      return dashBarRow(k, o[k], Math.max(total, 1), o[k] + ' 分', 'warn');
+    }).join('');
+  }
+
+  /* 异常提醒 */
+  const alerts = dashAlerts();
+  const alertHTML = alerts.length
+    ? '<div class="card"><h3>提醒</h3>' + alerts.map(function(a){
+        return '<div class="dash-alert"><span>⚠️</span><span>' + esc(a) + '</span></div>';
+      }).join('') + '</div>'
+    : '';
+
+  /* 兔兔与兑换券 */
+  const petSt = petStage(S.pet.exp);
+  const unused = S.coupons.filter(function(c){ return c.status === 'unused'; }).length;
+  const used = S.coupons.length - unused;
+
+  return (
+    '<div class="card">' +
+      '<div class="row-between"><h3 style="margin:0">数据看板</h3>' +
+        '<span class="small muted">数据都来自本机的打卡记录和积分流水</span></div>' +
+      '<div class="stats dash-stats">' + statCells + '</div>' +
+    '</div>' +
+
+    alertHTML +
+
+    rangeChips +
+
+    '<div class="card">' +
+      '<h3>每日完成情况</h3>' +
+      '<div class="dc-scroll">' + dcHtml + '</div>' +
+      chartNote +
+      '<div class="dash-note">柱子越高表示当天完成得越多，绿色 = 全部完成，灰色 = 没打卡。</div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<h3>星期表现</h3>' +
+      wdRows +
+      '<div class="dash-note">按周一到周日统计平均完成率，方便看出哪几天最容易漏。</div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<h3>任务完成排行</h3>' +
+      taskRows +
+    '</div>' +
+
+    '<div class="card">' +
+      '<h3>积分收支</h3>' +
+      '<div class="small muted" style="margin-bottom:6px">收入 ' + incTotal + ' 分 · 支出 ' + expTotal + ' 分 · 净变化 ' + (incTotal - expTotal >= 0 ? '+' : '') + (incTotal - expTotal) + ' 分</div>' +
+      '<div class="small" style="font-weight:800;margin:8px 0 2px">收入</div>' +
+      ledgerRows(led.inc, incTotal, '这段时间没有收入') +
+      '<div class="small" style="font-weight:800;margin:12px 0 2px">支出</div>' +
+      ledgerRowsExp(led.exp, expTotal, '这段时间没有支出') +
+    '</div>' +
+
+    '<div class="card">' +
+      '<h3>兔兔与兑换券</h3>' +
+      '<div class="p-row">' +
+        '<span class="t-icon small">' + petSt.emoji + '</span>' +
+        '<div class="p-row-main">' +
+          '<div class="p-row-title">' + petSt.name + ' · Lv.' + (petSt.idx + 1) + '</div>' +
+          '<div class="small muted">经验 ' + S.pet.exp + ' · 饱腹 ' + S.pet.hunger + ' · 心情 ' + S.pet.mood + ' · 清洁 ' + S.pet.clean + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="p-row">' +
+        '<span class="t-icon small">🎫</span>' +
+        '<div class="p-row-main">' +
+          '<div class="p-row-title">兑换券</div>' +
+          '<div class="small muted">未使用 ' + unused + ' 张 · 已使用 ' + used + ' 张</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>'
+  );
+}
+
 function pTasks(){
   const k = today();
   const rec = S.records[k] || {};
   const list = tasksFor(k);
-  const doneList = list.filter(function(t){ return rec[t.id]; });
+  /* 以实际打卡记录为准：即使任务后来被当天移除或删掉，也还能在这里撤销 */
+  const doneList = Object.keys(rec).map(function(tid){
+    const t = findTask(tid);
+    return t ? t : {id:tid, title:'已删除的任务', icon:'📘', points:earnedPointsOfTask(tid, k)};
+  });
   const hw   = S.tasks.filter(function(t){ return t.cat !== 'life'; });
   const life = S.tasks.filter(function(t){ return t.cat === 'life'; });
   return (
-    pTaskGroupHTML('作业清单', hw, 'homework', '还没有作业，点「添加」创建第一条') +
-    pTaskGroupHTML('生活清单', life, 'life', '还没有生活类任务，点「添加」创建第一条，比如刷牙、按时起床') +
+    pOvCard() +
+    '<div class="small muted" style="margin:2px 4px 8px">下面是默认任务库，按重复规则每天自动生成；只想改某一天，用上面的「按日期临时调整」。</div>' +
+    pTaskGroupHTML('默认作业（按重复规则）', hw, 'homework', '还没有作业，点「添加」创建第一条') +
+    pTaskGroupHTML('默认生活（按重复规则）', life, 'life', '还没有生活类任务，点「添加」创建第一条，比如刷牙、按时起床') +
     '<div class="card">' +
       '<h3>今天的打卡（' + doneList.length + '/' + list.length + '）</h3>' +
       (doneList.length ? doneList.map(function(t){
@@ -2916,6 +3636,28 @@ function pTasks(){
       '<div class="small muted" style="margin-top:10px">发现孩子误点或多点，可以在这里撤销并扣回积分。</div>' +
     '</div>'
   );
+}
+
+/* 家长给孩子补打卡 / 撤销某天的打卡 */
+function ovToggleCheck(id){
+  const k = ui.ovDay || today();
+  const tk = today();
+  if(k > tk){ toast('还没到这一天，不能提前打卡'); return; }
+  const t = findTask(id);
+  if(!t) return;
+  const rec = S.records[k] || {};
+  if(rec[id]){
+    askConfirm('取消「' + t.title + '」在 ' + cnShort(k) + ' 的打卡并扣回积分？', function(){
+      const before = getPoints();
+      if(!uncheckTask(id, k)) return;
+      const diff = getPoints() - before;
+      toast('已取消' + (diff < 0 ? '，扣回 ' + (-diff) + ' 积分' : ''));
+    });
+    return;
+  }
+  askConfirm('给「' + t.title + '」补打卡（' + cnShort(k) + '）？', function(){
+    checkIn(id, k);
+  });
 }
 
 function pPoints(){
@@ -3110,7 +3852,7 @@ function saveTask(id){
   }else{
     S.tasks.push(Object.assign({id:uid()}, data));
   }
-  save(); closeModal(); render();
+  save(); closeModal(); render(); renderParent();
   toast('已保存');
 }
 
@@ -3196,9 +3938,9 @@ function saveShopItem(id){
 /* =====================================================================
    家长：积分 / 删除 / 兑换券
    ===================================================================== */
-function revoke(taskId){
+function revoke(taskId, k){
   const before = getPoints();
-  if(!uncheckTask(taskId)) return;
+  if(!uncheckTask(taskId, k || today())) return;
   const diff = getPoints() - before;
   toast('已撤销' + (diff < 0 ? '，扣回 ' + (-diff) + ' 积分' : ''));
 }
@@ -3321,6 +4063,8 @@ document.addEventListener('click', function(e){
     case 'tab': go(el.dataset.v); break;
 
     case 'check': toggleCheck(id); break;
+    case 'home-day': ui.homeDay = el.dataset.k; render(); break;
+    case 'home-week': ui.homeDay = addDays(ui.homeDay || today(), Number(el.dataset.n) || 0); render(); break;
     case 'box': openBox(); break;
     case 'pet-tap': sound('pop'); go('pet'); break;
 
@@ -3389,6 +4133,7 @@ document.addEventListener('click', function(e){
     case 'pin-clear': pinBuf = ''; updPin(); break;
 
     case 'ptab': parentTab = el.dataset.k; renderParent(); break;
+    case 'dash-range': ui.dashRange = el.dataset.r || '7'; renderParent(); break;
 
     /* 作业编辑 */
     case 'task-new': openTaskEditor(null, el.dataset.cat); break;
@@ -3397,6 +4142,7 @@ document.addEventListener('click', function(e){
       const t = S.tasks.find(function(x){ return x.id === id; });
       askConfirm('删除任务「' + (t ? t.title : '') + '」？', function(){
         S.tasks = S.tasks.filter(function(x){ return x.id !== id; });
+        purgeTaskFromOverrides(id);
         save(); renderParent(); render();
         toast('已删除');
       });
@@ -3408,7 +4154,66 @@ document.addEventListener('click', function(e){
       markOne(el);
       break;
     }
+    case 't-icon-pick': {
+      $('#t_icon').value = el.dataset.em;
+      markOne(el);
+      break;
+    }
     case 'day-toggle': el.classList.toggle('sel'); break;
+
+    /* 按日期临时调整 */
+    case 'ov-shift': ui.ovDay = addDays(ui.ovDay || today(), Number(el.dataset.n) || 0); renderParent(); break;
+    case 'ov-today': ui.ovDay = today(); renderParent(); break;
+    case 'ov-remove': {
+      const k = ui.ovDay || today();
+      const ov = ensureOv(k);
+      ov.extra = ov.extra.filter(function(x){ return x !== id; });
+      if(ov.remove.indexOf(id) < 0) ov.remove.push(id);
+      afterOvChange(k, '已从这天移除');
+      break;
+    }
+    case 'ov-restore': {
+      const k = ui.ovDay || today();
+      const ov = ensureOv(k);
+      ov.remove = ov.remove.filter(function(x){ return x !== id; });
+      afterOvChange(k, '已恢复默认任务');
+      break;
+    }
+    case 'ov-temp-del': {
+      const k = ui.ovDay || today();
+      const t = findTask(id);
+      askConfirm('删除临时任务「' + (t ? t.title : '') + '」？已打过的卡和积分不会自动扣回', function(){
+        const ov = ensureOv(k);
+        ov.temp = ov.temp.filter(function(x){ return x.id !== id; });
+        afterOvChange(k, '已删除临时任务');
+      });
+      break;
+    }
+    case 'ov-reset': {
+      const k = el.dataset.k || ui.ovDay || today();
+      askConfirm('把 ' + cnShort(k) + ' 恢复成默认任务？这天的临时调整会清除，已打的卡和积分保留', function(){
+        if(S.overrides) delete S.overrides[k];
+        afterOvChange(k, '已恢复默认');
+      });
+      break;
+    }
+    case 'ov-add-lib': openOvPick(); break;
+    case 'ov-add-lib-do': {
+      const k = ui.ovDay || today();
+      const ov = ensureOv(k);
+      if(ov.remove.indexOf(id) >= 0){
+        ov.remove = ov.remove.filter(function(x){ return x !== id; });
+      }else if(ov.extra.indexOf(id) < 0){
+        ov.extra.push(id);
+      }
+      closeModal();
+      afterOvChange(k, '已加入这天');
+      break;
+    }
+    case 'ov-add-temp': openOvTempEditor(); break;
+    case 'ov-temp-save': ovTempSave(); break;
+    case 'ov-check': ovToggleCheck(id); break;
+    case 'ov-uncheck': ovToggleCheck(id); break;
 
     /* 商品编辑 */
     case 'shop-new': openShopEditor(null); break;
@@ -3435,7 +4240,7 @@ document.addEventListener('click', function(e){
     }
 
     /* 积分 / 撤销 / 券 */
-    case 'revoke': askConfirm('撤销这次打卡并扣回积分？', function(){ revoke(id); }); break;
+    case 'revoke': askConfirm('撤销这次打卡并扣回积分？', function(){ revoke(id, el.dataset.k || today()); }); break;
     case 'adj': adjustPoints(Number(el.dataset.sign)); break;
     case 'coupon-use': useCoupon(id); break;
 
@@ -3520,6 +4325,10 @@ document.addEventListener('change', function(e){
     const f = e.target.files && e.target.files[0];
     if(f) importFile(f);
   }
+  if(e.target.id === 'ov_day'){
+    const v = e.target.value;
+    if(/^\d{4}-\d{2}-\d{2}$/.test(v)){ ui.ovDay = v; renderParent(); }
+  }
 });
 
 /* 密码点阵刷新 */
@@ -3562,6 +4371,8 @@ function boot(){
   document.body.dataset.theme = S.profile.theme;
   ui.calMonth = today().slice(0,7);
   ui.selDay = today();
+  ui.homeDay = today();
+  ui.ovDay = today();
   render();
   /* 应用开着时也定时结算状态下降；切回前台时立即结算一次 */
   setInterval(petLiveTick, 60 * 1000);
