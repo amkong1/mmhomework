@@ -242,6 +242,9 @@ body[data-theme="princess"]{
 .dash-alert{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.6;padding:4px 0}
 .dash-alert + .dash-alert{border-top:1px solid var(--soft);margin-top:4px;padding-top:8px}
 .dash-empty{font-size:12px;color:var(--muted);padding:6px 0}
+.rec-live{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--danger)}
+.rec-live i{width:10px;height:10px;border-radius:50%;background:var(--danger);animation:recblink 1s infinite}
+@keyframes recblink{0%,100%{opacity:1}50%{opacity:.25}}
 
 .task{
   display:flex;align-items:center;gap:12px;width:100%;border:0;text-align:left;
@@ -788,6 +791,7 @@ function defaultState(){
     shop: defaultShop(),
     coupons: [],
     streakLog: [],
+    voice: {enabled:true, clips:[]},   // 打卡语言奖励：家长录音 [{id,name,data,dur,ts}]
     lastExport: 0
   };
 }
@@ -832,6 +836,9 @@ function migrate(o){
   s.shop      = Array.isArray(o && o.shop)      ? o.shop      : d.shop;
   s.coupons   = Array.isArray(o && o.coupons)   ? o.coupons   : [];
   s.streakLog = Array.isArray(o && o.streakLog) ? o.streakLog : [];
+  /* 打卡语音奖励 */
+  const v = (o && o.voice && typeof o.voice === 'object') ? o.voice : {};
+  s.voice = {enabled: v.enabled !== false, clips: Array.isArray(v.clips) ? v.clips : []};
   if(!Array.isArray(s.profile.ownedAvatars)) s.profile.ownedAvatars = ['🐻'];
   if(!Array.isArray(s.profile.ownedThemes))  s.profile.ownedThemes  = ['candy'];
   /* 任务分类：'homework' 作业（默认），'life' 生活；作业任务带科目 subject */
@@ -2389,6 +2396,47 @@ function speakPet(text){
     synth.speak(u);
   }catch(e){}
 }
+/* 打卡时的随机语言奖励（家长录了语音就优先播录音，否则用语音合成读文字） */
+const PRAISE_TEXTS = [
+  '太棒了，你真厉害！',
+  '完成得真快，给你点赞！',
+  '又搞定一项，继续加油！',
+  '你真棒，为你骄傲！',
+  '干得漂亮，小达人！',
+  '认真完成的样子真帅！',
+  '这一项完成得真好！',
+  '坚持就是胜利，你做到了！',
+  '太优秀啦，继续保持！',
+  '你是最棒的小帮手！',
+  '好厉害，给你一个大大的赞！',
+  '完成啦，休息一下再继续吧！',
+  '这一项轻松拿下，真了不起！',
+  '每天都进步一点点，真棒！'
+];
+let praiseAudio = null;
+function playVoiceClip(clip){
+  try{
+    if(!clip || !clip.data) return false;
+    if(praiseAudio){ try{ praiseAudio.pause(); }catch(e){} praiseAudio = null; }
+    const a = new Audio(clip.data);
+    praiseAudio = a;
+    const p = a.play();
+    if(p && p.catch) p.catch(function(){});
+    return true;
+  }catch(e){ return false; }
+}
+function praiseOnCheck(){
+  const text = PRAISE_TEXTS[Math.floor(Math.random() * PRAISE_TEXTS.length)];
+  toast('🌟 ' + text);
+  if(!S.profile.soundOn) return;
+  const vc = S.voice;
+  if(!vc || vc.enabled === false) return;
+  if(Array.isArray(vc.clips) && vc.clips.length){
+    const c = vc.clips[Math.floor(Math.random() * vc.clips.length)];
+    if(playVoiceClip(c)) return;
+  }
+  speakPet(text);
+}
 function petSay(text){
   const b = $('#petBubble');
   if(!b) return;
@@ -2876,7 +2924,7 @@ function go(v){
    打卡逻辑
    ===================================================================== */
 /* k 可以是今天，也可以是家长给孩子补打卡的过去某一天 */
-function checkIn(id, k){
+function checkIn(id, k, opts){
   k = k || today();
   const t = findTask(id);
   if(!t) return;
@@ -2906,6 +2954,8 @@ function checkIn(id, k){
   sound('ding');
   confetti(16);
   floatPoints('+' + t.points);
+
+  if(k === today() && !(opts && opts.silent)) praiseOnCheck();
 
   if(all){
     setTimeout(function(){
@@ -3145,7 +3195,7 @@ function parentPinHTML(){
 }
 
 function parentShellHTML(){
-  const tabs = [['tasks','任务'],['points','积分'],['dash','看板'],['shop','商城'],['coupons','兑换券'],['data','数据']];
+  const tabs = [['tasks','任务'],['points','积分'],['dash','看板'],['voice','语音'],['shop','商城'],['coupons','兑换券'],['data','数据']];
   return (
     '<div class="p-inner">' +
       '<div class="p-head">' +
@@ -3166,6 +3216,7 @@ function parentBody(){
   if(parentTab === 'tasks')   return pTasks();
   if(parentTab === 'points')  return pPoints();
   if(parentTab === 'dash')    return pDash();
+  if(parentTab === 'voice')   return pVoice();
   if(parentTab === 'shop')    return pShop();
   if(parentTab === 'coupons') return pCoupons();
   return pData();
@@ -3744,7 +3795,7 @@ function ovToggleCheck(id){
     return;
   }
   askConfirm('给「' + t.title + '」补打卡（' + cnShort(k) + '）？', function(){
-    checkIn(id, k);
+    checkIn(id, k, {silent:true});
   });
 }
 
@@ -3826,6 +3877,120 @@ function pCoupons(){
             : '<span class="badge">已使用</span>') +
         '</div>';
       }).join('') : '<div class="muted small">还没有兑换券</div>') +
+    '</div>'
+  );
+}
+
+/* =====================================================================
+   家长：打卡语音奖励（录音 / 管理）
+   ===================================================================== */
+let recState = null, recTimer = null;
+function voiceClips(){ return (S.voice && Array.isArray(S.voice.clips)) ? S.voice.clips : []; }
+function voiceTotalSize(){
+  return voiceClips().reduce(function(a, c){ return a + String(c.data || '').length; }, 0);
+}
+function voiceRecToggle(){
+  if(recState){ voiceRecStop(); return; }
+  if(typeof navigator === 'undefined' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined'){
+    toast('当前浏览器不支持录音，或用 HTTPS 网址打开后再试');
+    return;
+  }
+  let mime = '';
+  const types = ['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];
+  if(MediaRecorder.isTypeSupported){
+    for(let i=0;i<types.length;i++){ if(MediaRecorder.isTypeSupported(types[i])){ mime = types[i]; break; } }
+  }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    let mr;
+    try{ mr = mime ? new MediaRecorder(stream, {mimeType:mime, audioBitsPerSecond:24000}) : new MediaRecorder(stream); }
+    catch(e){ mr = new MediaRecorder(stream); }
+    const chunks = [];
+    mr.ondataavailable = function(e){ if(e.data && e.data.size) chunks.push(e.data); };
+    mr.onstop = function(){
+      clearTimeout(recTimer); recTimer = null;
+      try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
+      const startedAt = recState ? recState.startedAt : Date.now();
+      recState = null;
+      const dur = Math.round((Date.now() - startedAt) / 100) / 10;
+      if(dur < 0.6){ toast('录音太短了，再录一次吧'); renderParent(); return; }
+      const blob = new Blob(chunks, {type: mr.mimeType || mime || 'audio/webm'});
+      if(blob.size > 300 * 1024){ toast('录音太长了，请控制在 10 秒以内'); renderParent(); return; }
+      const fr = new FileReader();
+      fr.onload = function(){
+        const data = String(fr.result);
+        if(voiceTotalSize() + data.length > 1200000){
+          toast('语音总量已满（约 1MB），先删掉几条再录');
+          renderParent(); return;
+        }
+        if(!S.voice) S.voice = {enabled:true, clips:[]};
+        if(!Array.isArray(S.voice.clips)) S.voice.clips = [];
+        S.voice.clips.push({id:'vc-' + uid(), name:'语音 ' + (S.voice.clips.length + 1), data:data, dur:dur, ts:Date.now()});
+        save(); renderParent(); render();
+        toast('语音已保存 🎙');
+      };
+      fr.readAsDataURL(blob);
+    };
+    recState = {mr:mr, stream:stream, startedAt:Date.now()};
+    try{ mr.start(); }catch(e){ recState = null; toast('录音启动失败'); return; }
+    recTimer = setTimeout(function(){ if(recState) voiceRecStop(); }, 10000);
+    renderParent();
+  }).catch(function(err){
+    const name = err && err.name;
+    toast('无法使用麦克风：' + (name === 'NotAllowedError' ? '请允许麦克风权限' : name === 'NotFoundError' ? '没有找到麦克风' : '请检查权限或改用 HTTPS 打开'));
+  });
+}
+function voiceRecStop(){
+  if(!recState) return;
+  try{ recState.mr.stop(); }catch(e){ recState = null; clearTimeout(recTimer); renderParent(); }
+}
+function voiceDeleteClip(id){
+  askConfirm('删除这条语音？', function(){
+    if(!S.voice || !Array.isArray(S.voice.clips)) return;
+    S.voice.clips = S.voice.clips.filter(function(c){ return c.id !== id; });
+    save(); renderParent(); render();
+    toast('已删除');
+  });
+}
+function pVoice(){
+  if(!S.voice) S.voice = {enabled:true, clips:[]};
+  const clips = voiceClips();
+  const enabled = S.voice.enabled !== false;
+  const recording = !!recState;
+  const totalKB = Math.round(voiceTotalSize() / 1024);
+  return (
+    '<div class="card">' +
+      '<div class="row-between"><h3 style="margin:0">打卡语音奖励</h3>' +
+        '<button class="switch' + (enabled ? ' on' : '') + '" data-action="voice-toggle" aria-label="打卡语音奖励开关"></button></div>' +
+      '<div class="small muted" style="line-height:1.7;margin-top:6px">' +
+        '孩子每勾选完成一项任务，会随机弹出一句夸奖并读出来。' +
+        '如果你录了语音（比如亲口说「宝贝真棒」），打卡时会随机播放一条你的录音，而不是机器朗读。' +
+      '</div>' +
+      '<div class="small muted" style="margin-top:6px">当前：' + (enabled ? (clips.length ? '有 ' + clips.length + ' 条家长录音，打卡时随机播放' : '还没有录音，打卡时用语音合成朗读夸奖文字') : '已关闭语音奖励') + '</div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<h3>录音</h3>' +
+      '<div class="small muted" style="line-height:1.7;margin-bottom:10px">点下面的按钮开始录音，再点一次停止并保存；每条最长 10 秒，短一点更省空间。需要允许浏览器使用麦克风。</div>' +
+      '<div class="row-between">' +
+        '<button class="btn' + (recording ? ' danger' : '') + '" data-action="voice-rec">' + (recording ? '⏹ 停止并保存' : '🎙 开始录音') + '</button>' +
+        (recording ? '<span class="rec-live"><i></i>录音中…最多 10 秒</span>' : '<span class="small muted">共 ' + clips.length + ' 条 · ' + totalKB + ' KB</span>') +
+      '</div>' +
+      '<div class="small muted" style="margin-top:10px">语音保存在本机并随云端同步；为免数据太大，所有录音合计不超过约 1MB（大约 20~30 条短语音）。</div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<h3>已录的语音（' + clips.length + '）</h3>' +
+      (clips.length ? clips.map(function(c, i){
+        return '<div class="p-row">' +
+          '<span class="t-icon small">🎙️</span>' +
+          '<div class="p-row-main">' +
+            '<div class="p-row-title">' + esc(c.name || ('语音 ' + (i + 1))) + '</div>' +
+            '<div class="small muted">' + (c.dur ? c.dur + ' 秒 · ' : '') + Math.max(1, Math.round(String(c.data || '').length / 1024)) + ' KB</div>' +
+          '</div>' +
+          '<button class="mini" data-action="voice-play" data-id="' + c.id + '">▶ 播放</button>' +
+          '<button class="mini danger" data-action="voice-del" data-id="' + c.id + '">删除</button>' +
+        '</div>';
+      }).join('') : '<div class="muted small" style="padding:8px 0">还没有录音，点上面的「开始录音」录第一条吧</div>') +
     '</div>'
   );
 }
@@ -4335,6 +4500,22 @@ document.addEventListener('click', function(e){
 
     case 'ptab': parentTab = el.dataset.k; renderParent(); break;
     case 'dash-range': ui.dashRange = el.dataset.r || '7'; renderParent(); break;
+
+    /* 打卡语音奖励 */
+    case 'voice-toggle': {
+      if(!S.voice) S.voice = {enabled:true, clips:[]};
+      S.voice.enabled = S.voice.enabled === false;
+      save(); renderParent();
+      toast(S.voice.enabled ? '语音奖励已打开' : '语音奖励已关闭');
+      break;
+    }
+    case 'voice-rec': voiceRecToggle(); break;
+    case 'voice-play': {
+      const c = voiceClips().find(function(x){ return x.id === id; });
+      if(c) playVoiceClip(c);
+      break;
+    }
+    case 'voice-del': voiceDeleteClip(id); break;
 
     /* 作业编辑 */
     case 'task-new': openTaskEditor(null, el.dataset.cat); break;
