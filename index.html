@@ -165,6 +165,20 @@ body[data-theme="princess"]{
 .task.ro{cursor:default}
 .task.ro:active{transform:none}
 
+/* ============ 科目分组 & 拖动排序 ============ */
+.subj-head{display:flex;align-items:center;justify-content:space-between;margin:12px 4px 6px}
+.subj-name{
+  font-size:13px;font-weight:800;color:var(--primary);
+  background:var(--soft);padding:3px 11px;border-radius:999px;
+}
+.drag-item{position:relative;-webkit-touch-callout:none}
+.drag-item.dragging{opacity:.6;background:var(--soft);border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.14)}
+.drag-handle{
+  flex:0 0 auto;color:var(--muted);font-size:17px;line-height:1;padding:6px 4px;
+  cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;
+}
+.drag-item.dragging .drag-handle{cursor:grabbing;color:var(--primary)}
+
 /* ============ 一周日期条 ============ */
 .daystrip{padding:10px 10px 12px;margin-bottom:12px}
 .ds-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
@@ -680,6 +694,12 @@ const PET_DECOR = [
 ];
 
 const WEEK = ['周日','周一','周二','周三','周四','周五','周六'];
+/* 学习任务（作业）的科目分类，顺序即首页显示顺序；'其他' 放最后 */
+const SUBJECTS = ['语文','数学','英语','科学','其他'];
+function taskSubject(t){
+  if(!t) return '其他';
+  return SUBJECTS.indexOf(t.subject) >= 0 ? t.subject : '其他';
+}
 const MILESTONES = [3,7,14,30,50,100];
 
 /* ---------------- 小工具 ---------------- */
@@ -754,11 +774,11 @@ function defaultState(){
     },
     pet: { exp: 0, hunger: 70, mood: 70, clean: 70, house: 'warm', houses: ['warm'], decor: [], lastTick: '', lastDecay: 0 },
     tasks: [
-      {id:uid(), title:'读故事 15 分钟', icon:'📖', points:5, repeat:'daily',   days:[], date:'', cat:'homework'},
-      {id:uid(), title:'口算练习',       icon:'✏️', points:5, repeat:'weekday', days:[], date:'', cat:'homework'},
-      {id:uid(), title:'练琴 20 分钟',   icon:'🎹', points:6, repeat:'custom',  days:[1,3,5], date:'', cat:'homework'},
-      {id:uid(), title:'整理书包',       icon:'🎒', points:3, repeat:'daily',   days:[], date:'', cat:'homework'},
-      {id:uid(), title:'背 5 个单词',    icon:'🔤', points:4, repeat:'weekday', days:[], date:'', cat:'homework'}
+      {id:uid(), title:'读故事 15 分钟', icon:'📖', points:5, repeat:'daily',   days:[], date:'', cat:'homework', subject:'语文'},
+      {id:uid(), title:'口算练习',       icon:'✏️', points:5, repeat:'weekday', days:[], date:'', cat:'homework', subject:'数学'},
+      {id:uid(), title:'练琴 20 分钟',   icon:'🎹', points:6, repeat:'custom',  days:[1,3,5], date:'', cat:'homework', subject:'其他'},
+      {id:uid(), title:'整理书包',       icon:'🎒', points:3, repeat:'daily',   days:[], date:'', cat:'homework', subject:'其他'},
+      {id:uid(), title:'背 5 个单词',    icon:'🔤', points:4, repeat:'weekday', days:[], date:'', cat:'homework', subject:'英语'}
     ].concat(defaultLifeTasks()),
     records: {},   // 'YYYY-MM-DD' -> { taskId: timestamp }
     days: {},      // 'YYYY-MM-DD' -> { total: 当天任务数 }
@@ -814,8 +834,11 @@ function migrate(o){
   s.streakLog = Array.isArray(o && o.streakLog) ? o.streakLog : [];
   if(!Array.isArray(s.profile.ownedAvatars)) s.profile.ownedAvatars = ['🐻'];
   if(!Array.isArray(s.profile.ownedThemes))  s.profile.ownedThemes  = ['candy'];
-  /* 任务分类：'homework' 作业（默认），'life' 生活 */
-  s.tasks.forEach(function(t){ if(t.cat !== 'life') t.cat = 'homework'; });
+  /* 任务分类：'homework' 作业（默认），'life' 生活；作业任务带科目 subject */
+  s.tasks.forEach(function(t){
+    if(t.cat !== 'life') t.cat = 'homework';
+    if(t.cat === 'homework' && SUBJECTS.indexOf(t.subject) < 0) t.subject = '其他';
+  });
   /* 老数据第一次升级：补上默认的生活类任务（按固定 id 去重，不会重复添加） */
   if(!(o && o.lifeSeed)){
     defaultLifeTasks().forEach(function(lt){
@@ -831,7 +854,8 @@ function migrate(o){
     ov.remove = Array.isArray(ov.remove) ? ov.remove : [];
     ov.extra  = Array.isArray(ov.extra)  ? ov.extra  : [];
     ov.temp   = Array.isArray(ov.temp)   ? ov.temp   : [];
-    if(!ov.remove.length && !ov.extra.length && !ov.temp.length) delete s.overrides[k];
+    ov.order  = Array.isArray(ov.order)  ? ov.order  : [];
+    if(!ov.remove.length && !ov.extra.length && !ov.temp.length && !ov.order.length) delete s.overrides[k];
   });
   s.lifeSeed = true;
   return s;
@@ -1291,11 +1315,11 @@ function isDefaultOn(t, key){
 function baseTasksFor(key){
   return S.tasks.filter(function(t){ return isDefaultOn(t, key); });
 }
-function emptyOv(){ return {remove:[], extra:[], temp:[]}; }
+function emptyOv(){ return {remove:[], extra:[], temp:[], order:[]}; }
 function ovOf(key){
   const o = S.overrides && S.overrides[key];
   if(!o) return null;
-  return {remove:o.remove||[], extra:o.extra||[], temp:o.temp||[]};
+  return {remove:o.remove||[], extra:o.extra||[], temp:o.temp||[], order:o.order||[]};
 }
 function ensureOv(key){
   if(!S.overrides) S.overrides = {};
@@ -1305,13 +1329,14 @@ function ensureOv(key){
 function cleanOv(key){
   const o = S.overrides && S.overrides[key];
   if(!o) return;
-  if(!(o.remove && o.remove.length) && !(o.extra && o.extra.length) && !(o.temp && o.temp.length)){
+  if(!(o.remove && o.remove.length) && !(o.extra && o.extra.length) &&
+     !(o.temp && o.temp.length) && !(o.order && o.order.length)){
     delete S.overrides[key];
   }
 }
 function hasOv(key){
   const o = ovOf(key);
-  return !!(o && (o.remove.length || o.extra.length || o.temp.length));
+  return !!(o && (o.remove.length || o.extra.length || o.temp.length || o.order.length));
 }
 /* 查找任务：先找任务库，再找各天的临时任务 */
 function findTask(id){
@@ -1345,6 +1370,18 @@ function tasksForDay(key){
     if(!t || !t.id || seen[t.id]) return;
     out.push({t:t, src:'temp'}); seen[t.id] = true;
   });
+  /* 按天手动拖动的顺序（override.order）；没排到的任务保持原顺序放在后面 */
+  if(o.order && o.order.length){
+    const idx = {};
+    o.order.forEach(function(id, i){ idx[id] = i; });
+    out.forEach(function(x, i){ x._i = i; });
+    out.sort(function(a, b){
+      const ia = idx[a.t.id] >= 0 ? idx[a.t.id] : 9999 + a._i;
+      const ib = idx[b.t.id] >= 0 ? idx[b.t.id] : 9999 + b._i;
+      return ia - ib;
+    });
+    out.forEach(function(x){ delete x._i; });
+  }
   return out;
 }
 function tasksFor(key){
@@ -1358,6 +1395,7 @@ function purgeTaskFromOverrides(id){
     if(!o) return;
     o.remove = (o.remove||[]).filter(function(x){ return x !== id; });
     o.extra  = (o.extra||[]).filter(function(x){ return x !== id; });
+    o.order  = (o.order||[]).filter(function(x){ return x !== id; });
     cleanOv(k);
   });
 }
@@ -2068,13 +2106,31 @@ function taskCardHTML(t, rec, src, readonly){
   '</button>';
 }
 
-/* 首页的一个任务分组（作业 / 生活），没有任务时不显示 */
-function taskSectionHTML(title, arr, rec, extra, readonly){
+/* 首页的一个任务分组（作业 / 生活），没有任务时不显示；
+   作业按科目再分小组（语文 → 数学 → 英语 → 科学 → 其他） */
+function taskSectionHTML(title, arr, rec, extra, readonly, bySubject){
   if(!arr.length) return '';
   const d = arr.filter(function(x){ return rec[x.t.id]; }).length;
+  let body = '';
+  if(bySubject){
+    const groups = {};
+    arr.forEach(function(x){
+      const s = taskSubject(x.t);
+      (groups[s] = groups[s] || []).push(x);
+    });
+    body = SUBJECTS.map(function(s){
+      if(!groups[s] || !groups[s].length) return '';
+      const gd = groups[s].filter(function(x){ return rec[x.t.id]; }).length;
+      return '<div class="subj-head"><span class="subj-name">' + s + '</span>' +
+          '<span class="small muted">' + gd + '/' + groups[s].length + '</span></div>' +
+        groups[s].map(function(x){ return taskCardHTML(x.t, rec, x.src, readonly); }).join('');
+    }).join('');
+  }else{
+    body = arr.map(function(x){ return taskCardHTML(x.t, rec, x.src, readonly); }).join('');
+  }
   return '<div class="section-title"><h2>' + title + '</h2>' +
       '<span class="small muted">' + d + '/' + arr.length + (extra || '') + '</span></div>' +
-    arr.map(function(x){ return taskCardHTML(x.t, rec, x.src, readonly); }).join('');
+    body;
 }
 
 /* 首页顶部一周日期条：周一 ~ 周日，默认选中今天，可左右翻周 */
@@ -2155,7 +2211,7 @@ function viewHome(){
 
     (list.length ? '' : '<div class="card empty">' + emptyTxt + '</div>') +
 
-    taskSectionHTML(isToday ? '今天的作业' : dayWord + '的作业', hwList, rec, streakTxt, readonly) +
+    taskSectionHTML(isToday ? '今天的作业' : dayWord + '的作业', hwList, rec, streakTxt, readonly, true) +
     taskSectionHTML(isToday ? '生活小习惯' : '生活小习惯', lifeList, rec, '', readonly) +
 
     (isToday && allDone ?
@@ -3116,11 +3172,13 @@ function parentBody(){
 }
 
 function pTaskRowHTML(t){
-  return '<div class="p-row">' +
+  const sub = t.cat === 'life' ? schedText(t) : taskSubject(t) + ' · ' + schedText(t);
+  return '<div class="p-row drag-item" data-drag-id="' + t.id + '">' +
+    '<span class="drag-handle" title="按住拖动排序">⠿</span>' +
     '<span class="t-icon small">' + (t.icon || '📘') + '</span>' +
     '<div class="p-row-main">' +
       '<div class="p-row-title">' + esc(t.title) + '</div>' +
-      '<div class="small muted">' + schedText(t) + ' · +' + t.points + ' 分</div>' +
+      '<div class="small muted">' + sub + ' · +' + t.points + ' 分</div>' +
     '</div>' +
     '<button class="mini" data-action="task-edit" data-id="' + t.id + '">编辑</button>' +
     '<button class="mini danger" data-action="task-del" data-id="' + t.id + '">删除</button>' +
@@ -3128,10 +3186,29 @@ function pTaskRowHTML(t){
 }
 
 function pTaskGroupHTML(title, list, cat, emptyText){
+  let body = '';
+  if(!list.length){
+    body = '<div class="muted small" style="padding:10px 0">' + emptyText + '</div>';
+  }else if(cat === 'homework'){
+    /* 作业按科目分组，每组内可按住拖动排序 */
+    body = SUBJECTS.map(function(s){
+      const g = list.filter(function(t){ return taskSubject(t) === s; });
+      if(!g.length) return '';
+      return '<div class="subj-head"><span class="subj-name">' + s + '</span>' +
+          '<span class="small muted">' + g.length + ' 项</span></div>' +
+        '<div class="sort-list" data-sort="lib" data-subj="' + s + '">' +
+          g.map(pTaskRowHTML).join('') +
+        '</div>';
+    }).join('');
+  }else{
+    body = '<div class="sort-list" data-sort="lib" data-cat="' + cat + '">' +
+      list.map(pTaskRowHTML).join('') +
+    '</div>';
+  }
   return '<div class="card">' +
     '<div class="row-between"><h3 style="margin:0">' + title + '</h3>' +
       '<button class="btn small" data-action="task-new" data-cat="' + cat + '">+ 添加</button></div>' +
-    (list.length ? list.map(pTaskRowHTML).join('') : '<div class="muted small" style="padding:10px 0">' + emptyText + '</div>') +
+    body +
   '</div>';
 }
 
@@ -3168,11 +3245,12 @@ function ovTaskRowHTML(x, k){
   const chk = !canCheck ? ''
     : ok ? '<button class="mini" data-action="ov-uncheck" data-id="' + t.id + '">撤销打卡</button>'
          : '<button class="mini" data-action="ov-check" data-id="' + t.id + '">补打卡</button>';
-  return '<div class="p-row">' +
+  return '<div class="p-row drag-item" data-drag-id="' + t.id + '">' +
+    '<span class="drag-handle" title="按住拖动排序">⠿</span>' +
     '<span class="t-icon small">' + (t.icon || '📘') + '</span>' +
     '<div class="p-row-main">' +
       '<div class="p-row-title">' + esc(t.title) + tag + '</div>' +
-      '<div class="small muted">+' + t.points + ' 分 · ' + (t.cat === 'life' ? '生活' : '作业') +
+      '<div class="small muted">+' + t.points + ' 分 · ' + (t.cat === 'life' ? '生活' : '作业 · ' + taskSubject(t)) +
         (ok ? ' · <span style="color:var(--good);font-weight:700">已打卡</span>' : '') + '</div>' +
     '</div>' +
     chk + btn +
@@ -3220,7 +3298,8 @@ function pOvCard(){
     '</div>' +
     '<div class="small muted" style="margin:8px 0 2px">' + ovDayLabel(k) + ' · 共 ' + finalList.length + ' 项' +
       (hasOv(k) ? ' · <b style="color:var(--primary)">有临时调整（只对这天生效）</b>' : '') + '</div>' +
-    (finalList.length ? finalList.map(function(x){ return ovTaskRowHTML(x, k); }).join('')
+    (finalList.length ? '<div class="sort-list" data-sort="ov" data-k="' + k + '">' +
+        finalList.map(function(x){ return ovTaskRowHTML(x, k); }).join('') + '</div>'
                       : '<div class="muted small" style="padding:8px 0">这天暂时没有任务</div>') +
     (removed.length ? '<div class="ov-removed"><div class="small muted" style="margin-bottom:2px">这天已移除</div>' + removedHTML + '</div>' : '') +
     '<div class="ov-tools">' +
@@ -3228,7 +3307,7 @@ function pOvCard(){
       '<button class="btn small ghost" data-action="ov-add-temp">+ 新建临时任务</button>' +
     '</div>' +
     '<div class="ov-warn">只改动选中的这一天，任务库和别的日期都不变；没被移除的默认任务以后在任务库里改了，这天会跟着变。' +
-      '已打过的卡和积分不会被追溯。</div>' +
+      '已打过的卡和积分不会被追溯。按住任务左侧的 ⠿ 可以拖动调整这天的顺序。</div>' +
   '</div>';
 }
 
@@ -3618,7 +3697,7 @@ function pTasks(){
   const life = S.tasks.filter(function(t){ return t.cat === 'life'; });
   return (
     pOvCard() +
-    '<div class="small muted" style="margin:2px 4px 8px">下面是默认任务库，按重复规则每天自动生成；只想改某一天，用上面的「按日期临时调整」。</div>' +
+    '<div class="small muted" style="margin:2px 4px 8px">下面是默认任务库，按重复规则每天自动生成；作业按科目分组，按住 ⠿ 可拖动排序。只想改某一天，用上面的「按日期临时调整」。</div>' +
     pTaskGroupHTML('默认作业（按重复规则）', hw, 'homework', '还没有作业，点「添加」创建第一条') +
     pTaskGroupHTML('默认生活（按重复规则）', life, 'life', '还没有生活类任务，点「添加」创建第一条，比如刷牙、按时起床') +
     '<div class="card">' +
@@ -3798,6 +3877,14 @@ function openTaskEditor(id, cat){
         '<option value="life"'     + (f.cat === 'life' ? ' selected' : '') + '>生活（习惯类）</option>' +
       '</select>' +
     '</div>' +
+    '<div class="field" id="f_subject_wrap"' + (f.cat === 'life' ? ' hidden' : '') + '>' +
+      '<label>科目</label>' +
+      '<select class="input" id="f_subject">' +
+        SUBJECTS.map(function(s){
+          return '<option value="' + s + '"' + (taskSubject(f) === s ? ' selected' : '') + '>' + s + '</option>';
+        }).join('') +
+      '</select>' +
+    '</div>' +
     '<div class="field"><label>任务名称</label>' +
       '<input class="input" id="f_title" maxlength="20" value="' + esc(f.title) + '" placeholder="例如：读故事 15 分钟、刷牙"></div>' +
     '<div class="field"><label>选个图标</label>' +
@@ -3845,6 +3932,12 @@ function saveTask(id){
   const days   = $$('#f_days .chip2.sel').map(function(b){ return Number(b.dataset.d); });
   if(repeat === 'custom' && !days.length){ toast('请至少选择一个星期'); return; }
   const data = {title:title.trim(), icon:icon, points:points, repeat:repeat, days:days, date:date, cat:cat};
+  if(cat === 'homework'){
+    const sv = ($('#f_subject') && $('#f_subject').value) || '其他';
+    data.subject = SUBJECTS.indexOf(sv) >= 0 ? sv : '其他';
+  }else{
+    data.subject = '';
+  }
 
   if(id){
     const t = S.tasks.find(function(x){ return x.id === id; });
@@ -4044,6 +4137,105 @@ function resetAll(){
     toast('已清空，重新开始');
   });
 }
+
+/* =====================================================================
+   家长：按住拖动排序（任务库分组内 / 某一天的临时顺序）
+   ===================================================================== */
+let dragCtx = null;
+function applyLibOrder(container){
+  const ids = $$('.drag-item', container).map(function(el){ return el.dataset.dragId; });
+  const subj = container.dataset.subj;
+  const cat  = container.dataset.cat;
+  const idxs = [];
+  S.tasks.forEach(function(t, i){
+    const hit = subj ? (t.cat !== 'life' && taskSubject(t) === subj)
+                     : (cat === 'life' ? t.cat === 'life' : t.cat !== 'life');
+    if(hit) idxs.push(i);
+  });
+  const picked = ids.map(function(id){ return S.tasks.find(function(t){ return t.id === id; }); })
+                    .filter(function(t){ return !!t; });
+  if(picked.length !== idxs.length) return;
+  picked.forEach(function(t, n){ S.tasks[idxs[n]] = t; });
+}
+function cancelDrag(){
+  if(!dragCtx) return;
+  clearTimeout(dragCtx.timer);
+  if(dragCtx.active){
+    dragCtx.item.classList.remove('dragging');
+    document.body.style.userSelect = '';
+  }
+  dragCtx = null;
+}
+function dragActivate(){
+  if(!dragCtx || dragCtx.active) return;
+  dragCtx.active = true;
+  dragCtx.item.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+  try{ if(navigator.vibrate) navigator.vibrate(10); }catch(e){}
+}
+function dragStart(e){
+  if(dragCtx) return;
+  if(e.pointerType === 'mouse' && e.button !== 0) return;
+  const tgt = e.target;
+  if(!tgt || !tgt.closest) return;
+  if(tgt.closest('button, input, select, textarea, a')) return;
+  const item = tgt.closest('.drag-item');
+  if(!item) return;
+  const container = item.closest('.sort-list');
+  if(!container) return;
+  dragCtx = {item:item, container:container, x:e.clientX, y:e.clientY, active:false,
+             pointerId:e.pointerId, timer:setTimeout(dragActivate, 300)};
+}
+function dragMove(e){
+  if(!dragCtx) return;
+  if(dragCtx.pointerId != null && e.pointerId != null && dragCtx.pointerId !== e.pointerId) return;
+  if(!dragCtx.active){
+    if(Math.abs(e.clientX - dragCtx.x) > 10 || Math.abs(e.clientY - dragCtx.y) > 10) cancelDrag();
+    return;
+  }
+  if(e.cancelable) e.preventDefault();
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  if(!el || !el.closest) return;
+  const over = el.closest('.drag-item');
+  if(!over || over === dragCtx.item || over.parentElement !== dragCtx.container) return;
+  const r = over.getBoundingClientRect();
+  const before = e.clientY < r.top + r.height / 2;
+  dragCtx.container.insertBefore(dragCtx.item, before ? over : over.nextSibling);
+}
+function dragEnd(e){
+  if(!dragCtx) return;
+  if(e && dragCtx.pointerId != null && e.pointerId != null && dragCtx.pointerId !== e.pointerId) return;
+  clearTimeout(dragCtx.timer);
+  const ctx = dragCtx;
+  dragCtx = null;
+  if(!ctx.active) return;
+  ctx.item.classList.remove('dragging');
+  document.body.style.userSelect = '';
+  const c = ctx.container;
+  if(c.dataset.sort === 'lib'){
+    applyLibOrder(c);
+    save(); renderParent(); render();
+    toast('顺序已调整');
+  }else if(c.dataset.sort === 'ov'){
+    const k = c.dataset.k || ui.ovDay || today();
+    const ov = ensureOv(k);
+    ov.order = $$('.drag-item', c).map(function(el){ return el.dataset.dragId; });
+    afterOvChange(k, '顺序已调整');
+  }
+}
+document.addEventListener('pointerdown', dragStart);
+document.addEventListener('pointermove', dragMove);
+document.addEventListener('pointerup', dragEnd);
+document.addEventListener('pointercancel', function(e){
+  if(!dragCtx) return;
+  if(dragCtx.active) dragEnd(e); else cancelDrag();
+});
+document.addEventListener('touchmove', function(e){
+  if(dragCtx && dragCtx.active && e.cancelable) e.preventDefault();
+}, {passive:false});
+document.addEventListener('contextmenu', function(e){
+  if(dragCtx && dragCtx.active) e.preventDefault();
+});
 
 /* =====================================================================
    事件
@@ -4313,6 +4505,10 @@ document.addEventListener('change', function(e){
     const dw = $('#f_days_wrap'), dt = $('#f_date_wrap');
     if(dw) dw.hidden = v !== 'custom';
     if(dt) dt.hidden = v !== 'once';
+  }
+  if(e.target.id === 'f_cat'){
+    const sw = $('#f_subject_wrap');
+    if(sw) sw.hidden = e.target.value === 'life';
   }
   if(e.target.id === 'sh_type'){
     const v = e.target.value;
